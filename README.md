@@ -6,6 +6,24 @@ It runs free on your group's own Google account, and you update it by typing in 
 
 This was made by A.A. members to share with other groups. It is not an official A.A. product. Take it to your group conscience before you put anyone's information in it.
 
+## Sample files
+
+See what a filled-in set of sheets looks like before you start. These files are for a made-up group, Juniper Hollow. The people, phone numbers, money, meetings and documents are all invented. Click a link to download it, then open it in Google Sheets, Google Docs, Excel or Word.
+
+| Sample | What it shows |
+|---|---|
+| [App Data](samples/app-data.xlsx?raw=true) | Phone list, weekly meetings, announcements, events, holiday events and minutes links |
+| [Service Commitments](samples/service-commitments.xlsx?raw=true) | Who holds each position, by quarter |
+| [Position Guide](samples/position-guide.xlsx?raw=true) | Terms, sobriety requirements and duties |
+| [Checkbook Register](samples/checkbook-register.xlsx?raw=true) | Treasury balances and entries |
+| [Book of Motions](samples/book-of-motions.xlsx?raw=true) | Motions and their outcomes |
+| [Book of Current Practices](samples/book-of-current-practices.xlsx?raw=true) | The group's current practices |
+| [Minutes, October](samples/minutes-october-2026.docx?raw=true) and [November](samples/minutes-november-2026.docx?raw=true) | Business meeting minutes |
+| [Newcomer Packet](samples/newcomer-packet.docx?raw=true) | A welcome sheet for new members |
+| [Event Flyer](samples/event-flyer.docx?raw=true) | A flyer an event can link to |
+
+The links inside App Data go to example.org and don't open anything. Use these files as examples. Setup makes your group's own sheets in Part 3, so don't upload these in their place.
+
 ## Keep members' information private
 
 Please read this part first and share it with your group.
@@ -72,7 +90,7 @@ Google adds the ".gs" and ".html" endings for you. Click the **Save** icon when 
 
 ## Part 4: Fill in your sheets
 
-Open the new folder in Google Drive. It has six sheets. Start with **App Data** and add the rest when you're ready. The app works with empty sheets.
+Open the new folder in Google Drive. It has six sheets. Start with **App Data** and add the rest when you're ready. The app works with empty sheets. The [sample files](#sample-files) show each one filled in.
 
 **Three rules for every sheet**
 - Leave the bold heading row and the tab names as they are.

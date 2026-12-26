@@ -1,0 +1,1026 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<base target="_top">
+<meta charset="utf-8">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;600;700;800&family=Playfair+Display:wght@600;700&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --btn: #111111; --link: #111111; --btnhover: #000000;
+    --teal: #111111; --teal-dark: #000000; --tint: #FFF3D6; --pill: #FFCA66; --yellow: #FFCA66; --blue: #2484C6;
+    --ink: #111827; --body: #374151; --muted: #5B6472; --line: #DDE3E8;
+    --page: #F4F6F8; --card: #FFFFFF; --zebra: #F6FAFB; --on-btn: #FFFFFF;
+  }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; height: 100%; }
+  body {
+    font-family: Nunito, 'Trebuchet MS', Helvetica, Arial, sans-serif;
+    color: var(--body); background: var(--page); font-size: 16px; line-height: 1.5;
+    -webkit-text-size-adjust: 100%;
+  }
+  button, input { font-family: inherit; font-size: inherit; }
+  a { color: var(--teal); }
+  .app { display: flex; flex-direction: column; height: 100vh; height: 100dvh; max-width: 640px; margin: 0 auto; background: var(--page); }
+  .rainbow { display: flex; height: 5px; flex-shrink: 0; }
+  .rainbow span { flex: 1; }
+  .top { display: flex; align-items: center; gap: 12px; padding: 10px 16px; min-height: 64px; background: var(--card); border-bottom: 1px solid var(--line); flex-shrink: 0; }
+  .top img { width: 40px; height: 40px; border-radius: 20px; }
+  .brand { display: flex; flex-direction: column; line-height: 1.25; }
+  .brand b { font-family: 'Playfair Display', Georgia, serif; font-size: 18px; font-weight: 700; color: var(--ink); }
+  .brand small { font-size: 12px; color: var(--muted); }
+  .back { width: 44px; height: 44px; border: none; border-radius: 22px; background: var(--tint); display: flex; align-items: center; justify-content: center; padding: 0; cursor: pointer; flex-shrink: 0; }
+  .top h1 { margin: 0; font-family: 'Playfair Display', Georgia, serif; font-weight: 700; font-size: 22px; color: var(--ink); }
+  .stage { position: relative; flex: 1; min-height: 0; overflow: hidden; }
+  .screen { position: absolute; inset: 0; display: flex; flex-direction: column; background: var(--page); }
+  .screen.over { z-index: 2; box-shadow: 0 0 24px rgba(17,24,39,.22); }
+  .screen.under { z-index: 1; }
+  main { touch-action: pan-y; flex: 1; min-height: 0; overflow-y: auto; -webkit-overflow-scrolling: touch; }
+  .content { padding: 16px 16px 28px; display: flex; flex-direction: column; gap: 14px; }
+  .nav { display: flex; background: var(--card); border-top: 1px solid var(--line); flex-shrink: 0; padding: 6px 8px calc(10px + env(safe-area-inset-bottom)); }
+  .nav button { flex: 1; min-height: 52px; border: none; background: none; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 3px; font-size: 12px; font-weight: bold; color: var(--muted); cursor: pointer; }
+  .nav button.on { color: var(--blue); }
+  .banner { background: var(--teal); color: #fff; border-left: 6px solid var(--blue); border-radius: 14px; padding: 16px; display: flex; flex-direction: column; gap: 4px; }
+  .banner .eyebrow { font-size: 12px; font-weight: bold; letter-spacing: .08em; text-transform: uppercase; color: #FFCA66; }
+  .banner .big { font-size: 18px; font-weight: bold; }
+  .banner .sub { font-size: 14px; color: var(--tint); }
+  .grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; }
+  .tile { min-height: 104px; background: var(--card); border: 1px solid var(--line); border-radius: 14px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 8px; padding: 8px; color: var(--ink); font-size: 13px; font-weight: bold; text-align: center; cursor: pointer; }
+  .tile:hover, .tile:focus-visible { border-color: var(--teal); }
+  .ico { width: 44px; height: 44px; border-radius: 12px; background: var(--tint); display: flex; align-items: center; justify-content: center; }
+  .label { font-size: 12px; font-weight: bold; letter-spacing: .08em; text-transform: uppercase; color: var(--teal); margin-top: 4px; }
+  .note { font-size: 13px; color: var(--muted); }
+  .card { background: var(--card); border: 1px solid var(--line); border-radius: 14px; }
+  .pad { padding: 14px; display: flex; flex-direction: column; gap: 6px; }
+  .list { overflow: hidden; }
+  .row { display: flex; justify-content: space-between; align-items: center; gap: 12px; padding: 12px 14px; border-bottom: 1px solid var(--line); min-height: 48px; }
+  .row:last-child { border-bottom: none; }
+  .row .main { display: flex; flex-direction: column; min-width: 0; }
+  .row .t { font-size: 15px; font-weight: bold; color: var(--ink); }
+  .row .s { font-size: 12px; color: var(--muted); }
+  .right { text-align: right; display: flex; flex-direction: column; align-items: flex-end; gap: 2px; font-size: 15px; color: var(--ink); }
+  .chip { display: inline-block; font-size: 12px; font-weight: bold; color: var(--teal); background: var(--tint); border: 1px solid var(--pill); border-radius: 999px; padding: 2px 10px; }
+  .open { font-size: 13px; font-weight: bold; color: #9A3412; background: #FFEDD5; border-radius: 999px; padding: 4px 10px; white-space: nowrap; }
+  .key { display: flex; align-items: center; gap: 4px; font-size: 12px; color: var(--teal); }
+  .money { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; }
+  .money .card { padding: 12px; display: flex; flex-direction: column; gap: 2px; }
+  .money small { font-size: 12px; color: var(--muted); }
+  .money b { font-size: 18px; color: var(--ink); }
+  .in { color: #15803D; font-weight: bold; white-space: nowrap; }
+  .out { color: #B91C1C; font-weight: bold; white-space: nowrap; }
+  .btn2 { display: flex; align-items: center; justify-content: center; min-height: 44px; border: 2px solid var(--btn); border-radius: 999px; font-weight: 800; font-size: 16px; text-decoration: none; color: var(--link); background: var(--card); }
+  .search { display: flex; flex-direction: column; gap: 6px; font-size: 13px; font-weight: bold; color: var(--ink); }
+  .search input { height: 46px; border: 1px solid var(--pill); border-radius: 10px; padding: 0 12px; font-size: 16px; background: var(--card); }
+  .person { display: flex; align-items: center; gap: 10px; padding: 10px 14px; border-bottom: 1px solid var(--line); }
+  .person:last-child { border-bottom: none; }
+  .person .main { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 2px; }
+  .round { width: 44px; height: 44px; border-radius: 22px; display: flex; align-items: center; justify-content: center; flex-shrink: 0; }
+  .round.solid { background: var(--btn); }
+  .round.soft { background: var(--tint); }
+  .event { display: flex; gap: 12px; padding: 12px; }
+  .badge { width: 54px; flex-shrink: 0; background: var(--tint); border-radius: 10px; display: flex; flex-direction: column; align-items: center; padding: 6px 0; align-self: flex-start; }
+  .badge small { font-size: 11px; font-weight: bold; color: var(--teal); }
+  .badge b { font-size: 20px; color: var(--ink); line-height: 1.2; }
+  .event .t { font-size: 15px; font-weight: bold; color: var(--teal); text-decoration: underline; }
+  .bul { margin: 0; padding-left: 18px; font-size: 14px; line-height: 1.55; }
+  .linkrow { text-decoration: none; color: var(--ink); }
+  .linkrow:hover { background: var(--zebra); }
+  .pre { white-space: pre-line; font-size: 14px; }
+  .more { border: none; background: none; color: var(--teal); font-weight: bold; padding: 0; cursor: pointer; align-self: flex-start; min-height: 32px; }
+  .btnsolid { display: flex; align-items: center; justify-content: center; gap: 8px; min-height: 44px; padding: 0 16px; background: var(--btn); color: var(--yellow); border-radius: 999px; font-weight: 800; font-size: 16px; text-decoration: none; }
+  .btnsolid:hover { background: var(--btnhover); }
+  .calmenu { position: relative; margin-top: 8px; align-self: flex-start; }
+  .calmenu summary { list-style: none; display: inline-flex; align-items: center; gap: 6px; cursor: pointer; font-size: 15px; font-weight: 800; color: #fff; background: var(--btn); border-radius: 999px; padding: 0 16px; min-height: 44px; }
+  .calmenu summary::-webkit-details-marker { display: none; }
+  .calmenu summary:hover { background: var(--teal-dark); }
+  .calopts { position: absolute; z-index: 5; top: 46px; left: 0; min-width: 200px; background: var(--card); border: 1px solid var(--line); border-radius: 8px; box-shadow: 0 6px 20px rgba(17,24,39,.15); overflow: hidden; }
+  .calopts a { display: block; padding: 11px 14px; font-size: 14px; color: var(--ink); text-decoration: none; }
+  .calopts a:hover { background: var(--tint); }
+  .grid2 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .bizbtn { display: flex; align-items: center; gap: 12px; width: 100%; padding: 14px; cursor: pointer; text-align: left; font: inherit; margin-top: 4px; }
+  .bizbtn:hover { border-color: var(--teal); }
+  .bizt { flex: 1; display: flex; flex-direction: column; }
+  .bizt b { font-size: 16px; color: var(--ink); }
+  .bizt small { font-size: 13px; color: var(--muted); }
+  .sk { display: block; flex-shrink: 0; border-radius: 8px; background: linear-gradient(90deg, var(--line) 25%, var(--tint) 50%, var(--line) 75%); background-size: 200% 100%; animation: skel 1.4s linear infinite; }
+  .sk.dot { border-radius: 50%; }
+  .skcol { flex: 1; display: flex; flex-direction: column; gap: 8px; }
+  @keyframes skel { from { background-position: 100% 0; } to { background-position: -100% 0; } }
+  @media (prefers-reduced-motion: reduce) { .sk { animation: none; } }
+  .sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+  .acts { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; margin-top: 8px; }
+  .acts .calmenu { margin-top: 0; }
+  .acts .calmenu summary { padding: 0 12px; }
+  .sharebtn { display: inline-flex; align-items: center; gap: 6px; min-height: 44px; padding: 0 12px; border: 2px solid var(--btn); border-radius: 999px; background: var(--card); color: var(--link); font-size: 15px; font-weight: 800; cursor: pointer; }
+  .loading { display: flex; justify-content: center; padding: 48px 0; }
+  .spin { width: 32px; height: 32px; border: 3px solid var(--tint); border-top-color: var(--teal); border-radius: 50%; animation: s 0.8s linear infinite; }
+  @keyframes s { to { transform: rotate(360deg); } }
+  .err { background: #FEF2F2; border: 1px solid #FECACA; color: #991B1B; border-radius: 12px; padding: 14px; font-size: 14px; }
+  .foot { font-size: 12px; color: var(--muted); text-align: center; }
+  .tile.hasnews .ico { position: relative; animation: newsPulse 1.6s ease-in-out infinite; }
+  .tile.hasnews .ico::after { content: ''; position: absolute; top: -3px; right: -3px; width: 10px; height: 10px; border-radius: 50%; background: #FF3B3B; border: 2px solid #fff; }
+  @keyframes newsPulse { 0%, 100% { box-shadow: 0 0 0 0 rgba(36,132,198,0.6); } 50% { box-shadow: 0 0 0 9px rgba(36,132,198,0); } }
+  @media (prefers-reduced-motion: reduce) { .tile.hasnews .ico { animation: none; } }
+  .codein { font-size: 26px; letter-spacing: 0.3em; text-align: center; padding: 12px; border: 2px solid var(--teal); border-radius: 10px; font-family: inherit; width: 100%; box-sizing: border-box; }
+  .tile.holitile { border: 2px solid #B91C1C; background: #FFF5F5; color: #991B1B; }
+  .tile.holitile .ico { background: #B91C1C; font-size: 26px; }
+  .tile.holirow { width: 100%; min-height: 56px; flex-direction: row; justify-content: flex-start; gap: 12px; padding: 6px 12px; font-size: 15px; }
+  .tile.holirow .ico { width: 36px; height: 36px; font-size: 20px; }
+  .upnext { overflow: hidden; flex-shrink: 0; }
+  .upnext:not(:has(.uprow)), .slot:empty { display: none; }
+  .uprow { display: flex; align-items: center; gap: 12px; width: 100%; margin-top: -1px; padding: 10px 14px; border: 0; border-top: 1px solid var(--line); background: none; font: inherit; text-align: left; color: var(--body); }
+  button.uprow { cursor: pointer; }
+  .uprow .ico { width: 36px; height: 36px; border-radius: 10px; flex-shrink: 0; }
+  .uprow .bizt { min-width: 0; line-height: 1.35; }
+  .uprow .bizt b { font-size: 15px; }
+  .uprow.biz { background: #FFF3D6; }
+  .uprow.biz .ico { background: #FFCA66; }
+  /* Home fills the window. fitHome() adds .snug, then .tight, only when it would not fit. */
+  .content.home { min-height: 100%; padding-bottom: 16px; }
+  .home .homegrid { flex-shrink: 0; }
+  .home .homegrid .tile { aspect-ratio: 1; min-height: 0; }
+  @media (min-width: 500px) { .home .homegrid .tile { aspect-ratio: auto; height: 124px; } }
+  .home .tile.holirow { min-height: 56px; }
+  @media (max-width: 340px) { .content.home .homegrid .tile { font-size: 11px; padding: 4px 2px; } }
+  @media (max-width: 300px) { .home .homegrid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+  .home.snug { padding: 12px 14px; gap: 10px; }
+  .home.snug .uprow { padding: 7px 12px; }
+  .home.snug .homegrid .tile { aspect-ratio: auto; height: 88px; gap: 4px; padding: 6px; }
+  .home.snug .homegrid .ico { width: 36px; height: 36px; }
+  .home.snug .tile.holirow { min-height: 48px; padding: 4px 12px; }
+  .home.tight { padding: 8px 12px; gap: 8px; }
+  .home.tight .uprow { padding: 4px 12px; }
+  .home.tight .uprow .ico { width: 30px; height: 30px; }
+  .home.tight .homegrid .tile { height: 72px; gap: 2px; padding: 4px; line-height: 1.25; }
+  .home.tight .homegrid .ico { width: 30px; height: 30px; border-radius: 9px; }
+  .home.tight .homegrid .ico svg { width: 20px; height: 20px; }
+  .home.tight .tile.holirow { min-height: 44px; }
+  .home.tight .tile.holirow .ico { width: 32px; height: 32px; }
+  .tile.holitile:hover, .tile.holitile:focus-visible { border-color: #166534; }
+  .holihead { border-radius: 14px; padding: 16px; display: flex; flex-direction: column; gap: 4px; color: #fff; background: linear-gradient(135deg, #B91C1C 0%, #9F1239 55%, #166534 100%); }
+  .holihead .big { font-size: 18px; font-weight: bold; }
+  .holihead .sub { font-size: 14px; color: #FDE7E7; }
+  .holieye { font-size: 11px; font-weight: bold; letter-spacing: .08em; text-transform: uppercase; color: #FCD34D; }
+  .holilabel { color: #B91C1C; }
+  .holibadge { background: #FEE2E2; }
+  .holibadge small { color: #B91C1C; }
+  .holinear { border: 2px solid #CA8A04; background: #FFFBEB; }
+  .holistar { align-self: flex-start; font-size: 12px; font-weight: bold; color: #92400E; background: #FDE68A; border-radius: 999px; padding: 2px 10px; }
+  .lvlcard { border-left-width: 6px; }
+  .lvl { align-self: flex-start; font-size: 11px; font-weight: bold; letter-spacing: .04em; text-transform: uppercase; border: 1px solid; border-radius: 999px; padding: 1px 9px; }
+  .evhead { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+  .evhead .label { margin-top: 0; }
+  .farbtn { display: inline-flex; align-items: center; gap: 4px; min-height: 44px; padding: 0 12px 0 14px; border: 1px solid var(--pill); border-radius: 999px; background: var(--tint); color: var(--link); font-size: 14px; font-weight: 800; cursor: pointer; }
+  .hsteps { background: var(--tint); border: 1px solid var(--pill); border-radius: 12px; padding: 12px 14px; display: flex; flex-direction: column; gap: 6px; font-size: 14px; color: var(--ink); }
+  .hsteps .hh { color: var(--teal); font-size: 12px; font-weight: bold; letter-spacing: .08em; text-transform: uppercase; }
+
+  .top img { background: #fff; }
+  .search input, .codein { background: var(--card); color: var(--ink); }
+</style>
+</head>
+<body>
+<div class="app">
+  <div class="rainbow" aria-hidden="true">
+    <span style="background:#FFCA66"></span><span style="background:#2484C6"></span><span style="background:#111111"></span>
+  </div>
+  <div class="stage" id="stage">
+    <div class="screen" id="screen">
+      <header class="top" id="top"></header>
+      <main id="main"><div class="content" id="content"></div></main>
+    </div>
+  </div>
+  <nav class="nav" aria-label="Main">
+    <button type="button" data-tab="home" id="nav-home"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 11l9-7 9 7v9a1 1 0 0 1-1 1h-5v-6h-6v6H4a1 1 0 0 1-1-1z"/></svg>Home</button>
+    <button type="button" data-tab="events" id="nav-events"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/></svg>Events</button>
+    <button type="button" data-tab="phone" id="nav-phone"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 3h4l2 5-2.5 1.5a11 11 0 0 0 6 6L16 13l5 2v4a2 2 0 0 1-2 2A16 16 0 0 1 3 5a2 2 0 0 1 2-2z"/></svg>Phone List</button>
+  </nav>
+</div>
+
+<script>
+var LOGO = <?= logoUrl ?>;
+var APP_URL = <?= appUrl ?>;
+var OPT = JSON.parse(<?= resourcesJson ?>);
+var GROUP_NAME = <?= groupName ?>;
+var SHORT_NAME = <?= shortName ?>;
+var FOOTER = <?= footer ?>;
+
+var ICON = {
+  seventh: '<path d="M12 20s-7.5-4.6-7.5-10A4.2 4.2 0 0 1 12 7.4 4.2 4.2 0 0 1 19.5 10c0 5.4-7.5 10-7.5 10z"/>',
+  positions: '<circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c0-3.6 2.9-6 6.5-6s6.5 2.4 6.5 6"/><path d="M16 11.5l2 2 4-4"/>',
+  phone: '<path d="M5 3h4l2 5-2.5 1.5a11 11 0 0 0 6 6L16 13l5 2v4a2 2 0 0 1-2 2A16 16 0 0 1 3 5a2 2 0 0 1 2-2z"/>',
+  events: '<rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/>',
+  news: '<path d="M4 10v4h3l6 4V6L7 10H4z"/><path d="M17 9a4 4 0 0 1 0 6"/>',
+  treasury: '<rect x="2.5" y="6" width="19" height="13" rx="2"/><circle cx="12" cy="12.5" r="2.5"/>',
+  minutes: '<path d="M14 3H6a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V9z"/><path d="M14 3v6h6M8 13h8M8 17h5"/>',
+  guide: '<circle cx="12" cy="12" r="9"/><path d="M12 11v6M12 7.5v.01"/>',
+  motions: '<path d="M4 5a2 2 0 0 1 2-2h13v16H6a2 2 0 0 0-2 2z"/><path d="M4 21h15M9 8h6"/>',
+  practices: '<path d="M9 6h11M9 12h11M9 18h11"/><path d="M4 6l1 1 2-2M4 12l1 1 2-2M4 18l1 1 2-2"/>',
+  sms: '<path d="M21 12a8 8 0 0 1-11.6 7.1L4 20l1.1-4.6A8 8 0 1 1 21 12z"/>',
+  key: '<circle cx="8" cy="15" r="4"/><path d="M11 12l9-9M17 6l3 3"/>',
+  back: '<path d="M15 18l-6-6 6-6"/>',
+  resources: '<path d="M12 6.5C10 4.8 7 4.5 3 5v13.5c4-.5 7-.2 9 1.5 2-1.7 5-2 9-1.5V5c-4-.5-7-.2-9 1.5z"/><path d="M12 6.5V20"/>',
+  link: '<path d="M10 13a5 5 0 0 0 7 0l3-3a5 5 0 0 0-7-7l-1 1"/><path d="M14 11a5 5 0 0 0-7 0l-3 3a5 5 0 0 0 7 7l1-1"/>',
+  share: '<path d="M12 15V3M8 7l4-4 4 4"/><path d="M6 11H5v10h14V11h-1"/>',
+  chev: '<path d="M9 6l6 6-6 6"/>',
+  celebrants: '<path d="M12 3l2.6 5.3 5.9.9-4.3 4.1 1 5.8L12 16.4 6.8 19.1l1-5.8L3.5 9.2l5.9-.9z"/>',
+  business: '<rect x="3" y="7" width="18" height="13" rx="2"/><path d="M9 7V5a2 2 0 0 1 2-2h2a2 2 0 0 1 2 2v2M3 13h18"/>'
+};
+function iconColor_(c) {
+  return { '#2484C6': 'var(--blue)', '#FFFFFF': 'var(--on-btn)' }[c || '#2484C6'] || c;
+}
+function svg(name, color, size, width) {
+  return '<svg width="' + (size || 24) + '" height="' + (size || 24) + '" viewBox="0 0 24 24" fill="none" stroke="currentColor" style="color:' + iconColor_(color) + '"' +
+    ' stroke-width="' + (width || 2) + '" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' + ICON[name] + '</svg>';
+}
+function esc(s) {
+  return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) {
+    return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c];
+  });
+}
+
+var SCREENS = {
+  positions: { title: 'Service Positions', fn: 'getPositions', render: renderPositions },
+  phone: { title: 'Phone List', fn: 'getPhone', render: renderPhone },
+  events: { title: 'Events', fn: 'getEvents', render: renderEvents },
+  farevents: { title: 'Farther Away', fn: 'getEvents', render: renderFarEvents },
+  news: { title: 'Announcements', fn: 'getNews', render: renderNews },
+  treasury: { title: 'Treasury', fn: 'getTreasury', render: renderTreasury },
+  minutes: { title: 'Minutes', fn: 'getMinutes', render: renderMinutes },
+  guide: { title: 'Position Guide', fn: 'getGuide', render: renderGuide },
+  motions: { title: 'Book of Motions', fn: 'getMotions', render: renderMotions },
+  practices: { title: 'Current Practices', fn: 'getPractices', render: renderPractices },
+  celebrants: { title: 'Celebrants This Month', fn: 'getCelebrants', render: renderCelebrants },
+  business: { title: 'Group Business', local: true, render: renderBusiness },
+  holiday: { title: 'Holiday Alkathons', fn: 'getHoliday', render: renderHoliday },
+  resources: { title: 'Resources', local: true, render: renderResources },
+  seventh: { title: '7th Tradition', local: true, render: renderSeventh }
+};
+var TABS = ['home', 'events', 'phone'];
+var TILES = ['celebrants', 'positions', 'phone', 'events', 'news', 'treasury', 'minutes', 'guide', 'motions', 'practices'];
+var TILE_NAMES = { positions: 'Service Positions', phone: 'Phone List', events: 'Events', news: 'Announcements', treasury: 'Treasury', minutes: 'Minutes', guide: 'Position Guide', motions: 'Book of Motions', practices: 'Current Practices', celebrants: 'Celebrants', business: 'Group Business', holiday: 'Holiday Alkathons', resources: 'Resources', seventh: '7th Tradition' };
+
+var content = document.getElementById('content');
+var mainEl = document.getElementById('main');
+var stageEl = document.getElementById('stage');
+var screenEl = document.getElementById('screen');
+// The screens behind the current one. The first entry is always a tab.
+var stack = [{ screen: 'home', y: 0 }];
+var current = 'home';
+var requestId = 0;
+
+// ---------- Group code ----------
+var CODE = '';
+try { CODE = localStorage.getItem('membersAppCode') || ''; } catch (e) {}
+function saveCode(v) {
+  CODE = v;
+  try { if (v) localStorage.setItem('membersAppCode', v); else localStorage.removeItem('membersAppCode'); } catch (e) {}
+}
+var HOME_STEPS = '<div class="hsteps"><span class="hh">Save it as an app on your phone</span>' +
+  '<span><b>iPhone (Safari):</b> tap <b>\u00B7\u00B7\u00B7</b> or the Share button, then <b>Add to Home Screen</b>, then <b>Add</b>.</span>' +
+  '<span><b>Android (Chrome):</b> tap the <b>\u22EE</b> menu, then <b>Add to Home screen</b> (or <b>Install app</b>), then <b>Add</b>.</span>' +
+  '<span class="note">Open the new icon once and type the code there. Your phone remembers it after that. Already have an old ' + esc(SHORT_NAME) + ' icon? Delete it first.</span></div>';
+function renderCode(msg) {
+  ++requestId;
+  current = 'code';
+  endMove();
+  stack = [{ screen: 'home', y: 0 }];
+  content.className = 'content';
+  setTop('home');
+  content.innerHTML = '<div class="card pad" style="display:flex;flex-direction:column;gap:12px">' +
+    '<b style="font-size:20px;color:var(--ink)">Enter the group code</b>' +
+    '<span class="note">Ask for the code at the meeting. It changes from time to time.</span>' +
+    '<form id="codeform" style="display:flex;flex-direction:column;gap:12px">' +
+    '<label for="codein" class="note" style="font-weight:bold">Group code</label>' +
+    '<input id="codein" class="codein" type="text" inputmode="numeric" autocomplete="off" maxlength="12">' +
+    (msg ? '<div class="err">' + esc(msg) + '</div>' : '') +
+    '<button type="submit" class="btnsolid" style="border:0;cursor:pointer;font-family:inherit">Enter</button></form>' + HOME_STEPS + '</div>';
+  document.getElementById('codeform').addEventListener('submit', function (e) {
+    e.preventDefault();
+    var v = document.getElementById('codein').value.trim();
+    if (v) tryCode(v);
+  });
+}
+function tryCode(v) {
+  content.innerHTML = '<div class="loading"><div class="spin" aria-label="Loading"></div></div>';
+  var my = ++requestId;
+  google.script.run
+    .withSuccessHandler(function (d) {
+      if (my !== requestId) return;
+      if (d && d.needCode) { saveCode(''); return renderCode(d.error || 'That code didn\'t work.'); }
+      saveCode(v);
+      go('home');
+    })
+    .withFailureHandler(function (e) {
+      if (my !== requestId) return;
+      renderCode(e && e.message);
+    }).api('getHome', v);
+}
+
+function setTop(screen) {
+  var top = document.getElementById('top');
+  if (screen === 'home') {
+    top.innerHTML = '<img src="' + esc(LOGO) + '" alt="' + esc(SHORT_NAME) + ' logo"><div class="brand"><b>' + esc(SHORT_NAME) + ' Members</b><small>' + esc(GROUP_NAME) + '</small></div>';
+  } else {
+    top.innerHTML = (stack.length > 1 ? '<button type="button" class="back" data-back aria-label="Back">' + svg('back', '#2484C6', 20, 2.5) + '</button>' : '') + '<h1>' + esc(SCREENS[screen].title) + '</h1>';
+  }
+  var tab = TABS.indexOf(screen) >= 0 ? screen : stack[0].screen;
+  TABS.forEach(function (k) {
+    var b = document.getElementById('nav-' + k);
+    b.className = (k === tab ? 'on' : '');
+    if (k === tab) b.setAttribute('aria-current', 'page'); else b.removeAttribute('aria-current');
+  });
+}
+
+// Each phone keeps the last answer for these screens, so they show at once and refresh a moment later.
+var CACHE_FNS = { getMeeting: 1, getHome: 1, getNews: 1, getHoliday: 1, getEvents: 1, getCelebrants: 1 };
+function readCache(fn) {
+  if (!CACHE_FNS[fn]) return null;
+  try { var v = localStorage.getItem('membersAppData:' + fn); return v ? JSON.parse(v) : null; } catch (e) { return null; }
+}
+function saveCache(fn, data) {
+  if (!CACHE_FNS[fn]) return;
+  try { localStorage.setItem('membersAppData:' + fn, JSON.stringify(data)); } catch (e) {}
+}
+function clearCache() {
+  seen = {};
+  try { Object.keys(CACHE_FNS).forEach(function (k) { localStorage.removeItem('membersAppData:' + k); }); } catch (e) {}
+}
+// Answers seen since the app was opened. Going back to a screen shows them at once.
+var seen = {};
+
+// how: 'push' slides a screen in, 'tab' switches tabs, anything else just draws it.
+function go(screen, how) {
+  if (!CODE) return renderCode();
+  endMove();
+  var ghost = null;
+  if (how === 'push' || how === 'tab') ghost = snapshot();
+  if (how === 'push') {
+    var from = stack[stack.length - 1];
+    from.y = mainEl.scrollTop;
+    from.snap = ghost;
+    stack.push({ screen: screen, y: 0 });
+  } else if (how === 'tab') {
+    stack = [{ screen: screen, y: 0 }];
+  }
+  show(screen, 0);
+  if (how === 'push') slide(ghost, 'in');
+  if (how === 'tab') fade();
+}
+function goBack() {
+  if (stack.length < 2) return;
+  endMove();
+  var ghost = snapshot();
+  stack.pop();
+  var to = stack[stack.length - 1];
+  show(to.screen, to.y);
+  slide(ghost, 'out');
+}
+function goTab(tab) {
+  if (!CODE) return renderCode();
+  if (stack[0].screen !== tab) return go(tab, 'tab');
+  if (stack.length > 1) {   // already in this tab: go back to its first screen
+    stack = [stack[0], stack[stack.length - 1]];
+    return goBack();
+  }
+  mainEl.scrollTo({ top: 0, behavior: calm() ? 'auto' : 'smooth' });
+}
+
+function show(screen, y) {
+  current = screen;
+  setTop(screen);
+  draw(screen);
+  mainEl.scrollTop = y || 0;
+}
+// Home uses the roomiest spacing that fits the window. If even the tightest is too tall
+// (a tiny window, or enlarged text), Home scrolls, so nothing is cut off or shrunk too small to read.
+function fitHome() {
+  if (current !== 'home') return;
+  ['', ' snug', ' snug tight'].some(function (size) {
+    content.className = 'content home' + size;
+    return mainEl.scrollHeight <= mainEl.clientHeight;
+  });
+}
+window.addEventListener('resize', fitHome);
+if (document.fonts) document.fonts.ready.then(fitHome);
+
+function draw(screen) {
+  content.className = 'content' + (screen === 'home' ? ' home' : '');
+  if (screen === 'home') return renderHome();
+  var cfg = SCREENS[screen];
+  if (cfg.local) { ++requestId; return cfg.render(); }
+  var old = seen[cfg.fn] || readCache(cfg.fn);
+  if (old) cfg.render(old);
+  else content.innerHTML = skeleton(screen);
+  var my = ++requestId;
+  google.script.run
+    .withSuccessHandler(function (data) {
+      if (my !== requestId) return;
+      if (data && data.needCode) { saveCode(''); clearCache(); return renderCode(data.error); }
+      if (!data || data.error) { if (!old) showError(data && data.error, screen); return; }
+      saveCache(cfg.fn, data);
+      seen[cfg.fn] = data;
+      if (!old || JSON.stringify(old) !== JSON.stringify(data)) cfg.render(data);
+    })
+    .withFailureHandler(function (e) {
+      if (my !== requestId) return;
+      if (!old) showError(e && e.message, screen);
+    }).api(cfg.fn, CODE);
+}
+
+// ---------- Moving between screens ----------
+// The real screen is always #screen. While it moves, a still copy of the other screen moves with it.
+var SLIDE = { duration: 320, easing: 'cubic-bezier(.32,.72,0,1)', fill: 'both' };
+var UNDER = -30;   // how far (%) the screen underneath shifts
+var move = null;   // { ghost, anims } while something is on the move
+function calm() { return window.matchMedia('(prefers-reduced-motion: reduce)').matches; }
+function snapshot() {
+  var g = screenEl.cloneNode(true);
+  g.removeAttribute('id');
+  g.querySelectorAll('[id]').forEach(function (el) { el.removeAttribute('id'); });
+  g.setAttribute('aria-hidden', 'true');
+  g.inert = true;
+  g.keepY = mainEl.scrollTop;
+  return g;
+}
+function place(ghost, ghostOnTop) {
+  ghost.className = 'screen ' + (ghostOnTop ? 'over' : 'under');
+  screenEl.className = 'screen ' + (ghostOnTop ? 'under' : 'over');
+  stageEl.appendChild(ghost);
+  ghost.querySelector('main').scrollTop = ghost.keepY;
+}
+function endMove() {
+  if (!move) return;
+  var m = move;
+  move = null;
+  m.anims.forEach(function (a) { a.cancel(); });
+  if (m.ghost) { m.ghost.remove(); m.ghost.style.transform = ''; }
+  screenEl.className = 'screen';
+  screenEl.style.transform = '';
+}
+function x(pct) { return { transform: 'translateX(' + pct + '%)' }; }
+function run(ghost, anims, done) {
+  var m = move = { ghost: ghost, anims: anims };
+  anims[0].onfinish = function () {
+    if (move !== m) return;
+    if (done) done();
+    endMove();
+  };
+}
+function slide(ghost, dir) {
+  if (calm()) return;
+  place(ghost, dir === 'out');
+  run(ghost, dir === 'in'
+    ? [screenEl.animate([x(100), x(0)], SLIDE), ghost.animate([x(0), x(UNDER)], SLIDE)]
+    : [ghost.animate([x(0), x(100)], SLIDE), screenEl.animate([x(UNDER), x(0)], SLIDE)]);
+}
+function fade() {
+  if (calm()) return;
+  run(null, [screenEl.animate([{ opacity: 0.3 }, { opacity: 1 }], { duration: 160, easing: 'ease-out' })]);
+}
+
+// Swipe right anywhere on a screen to go back. The screen follows the finger.
+var swipe = null;
+stageEl.addEventListener('touchstart', function (e) {
+  swipe = null;
+  if (e.touches.length !== 1 || stack.length < 2 || move || current === 'code') return;
+  if (e.target.closest('input, .calopts')) return;
+  swipe = { x: e.touches[0].clientX, y: e.touches[0].clientY, at: Date.now(), dx: 0, ghost: null };
+}, { passive: true });
+stageEl.addEventListener('touchmove', function (e) {
+  if (!swipe) return;
+  var dx = e.touches[0].clientX - swipe.x, dy = Math.abs(e.touches[0].clientY - swipe.y);
+  if (!swipe.ghost) {
+    if (dy > 10 && dy > dx) { swipe = null; return; }   // scrolling, not swiping
+    if (dx < 12 || dx < dy * 1.5) return;
+    swipe.ghost = stack[stack.length - 2].snap;
+    place(swipe.ghost, false);
+  }
+  e.preventDefault();
+  swipe.dx = Math.max(0, Math.min(dx, stageEl.clientWidth));
+  var pct = swipe.dx / stageEl.clientWidth * 100;
+  screenEl.style.transform = x(pct).transform;
+  swipe.ghost.style.transform = x(UNDER * (1 - pct / 100)).transform;
+}, { passive: false });
+function letGo(canceled) {
+  var s = swipe;
+  swipe = null;
+  if (!s || !s.ghost) return;
+  var pct = s.dx / stageEl.clientWidth * 100;
+  var flick = s.dx > 40 && s.dx / Math.max(1, Date.now() - s.at) > 0.5;
+  var back = !canceled && (pct > 35 || flick);
+  var opt = calm() ? { duration: 1 } : { duration: 220, easing: 'ease-out', fill: 'both' };
+  run(s.ghost, [
+    screenEl.animate([x(pct), x(back ? 100 : 0)], opt),
+    s.ghost.animate([x(UNDER * (1 - pct / 100)), x(back ? 0 : UNDER)], opt)
+  ], back ? function () {
+    stack.pop();
+    var to = stack[stack.length - 1];
+    show(to.screen, to.y);
+  } : null);
+}
+stageEl.addEventListener('touchend', function () { letGo(false); });
+stageEl.addEventListener('touchcancel', function () { letGo(true); });
+
+// ---------- Loading placeholders ----------
+function sk(w, h, cls) { return '<span class="sk ' + (cls || '') + '" style="width:' + w + ';height:' + h + 'px"></span>'; }
+function skTimes(n, html) { return new Array(n + 1).join(html); }
+function skeleton(screen) {
+  var row = '<div class="row"><div class="skcol">' + sk('55%', 14) + sk('35%', 10) + '</div>' + sk('64px', 14) + '</div>';
+  var person = '<div class="person"><div class="skcol">' + sk('45%', 14) + sk('60%', 12) + sk('35%', 10) + '</div>' + sk('44px', 44, 'dot') + sk('44px', 44, 'dot') + '</div>';
+  var event = '<div class="card event">' + sk('54px', 58) + '<div class="skcol">' + sk('30%', 14) + sk('85%', 16) + sk('65%', 11) + sk('150px', 44) + '</div></div>';
+  var card = '<div class="card pad">' + sk('35%', 11) + sk('95%', 14) + sk('70%', 14) + '</div>';
+  var list = function (n, r) { return '<div class="card list">' + skTimes(n, r) + '</div>'; };
+  var html = {
+    phone: sk('100%', 46) + list(7, person),
+    events: sk('80%', 12) + skTimes(4, event),
+    farevents: sk('80%', 12) + skTimes(3, event),
+    holiday: sk('100%', 96) + skTimes(3, event),
+    positions: sk('60%', 12) + list(7, row) + list(4, row),
+    minutes: list(9, row),
+    celebrants: sk('100%', 96) + list(4, row),
+    treasury: sk('100%', 118) + '<div class="money">' + skTimes(3, sk('100%', 62)) + '</div>' + list(6, row),
+    motions: sk('100%', 46) + skTimes(5, card)
+  }[screen] || skTimes(5, card);
+  return '<div class="sr" role="status">Loading</div>' + html;
+}
+
+function showError(msg, screen) {
+  content.innerHTML = '<div class="err">' + esc(msg || 'Something went wrong.') + '</div>' +
+    '<button type="button" class="btn2" data-go="' + screen + '">Try again</button>';
+}
+
+document.addEventListener('click', function (e) {
+  document.querySelectorAll('details.calmenu[open]').forEach(function (d) {
+    if (!d.contains(e.target) || e.target.closest('.calopts a')) d.open = false;
+  });
+  var t = e.target.closest('[data-go]');
+  if (t) {
+    e.preventDefault();
+    var to = t.getAttribute('data-go');
+    return go(to, to === current ? '' : 'push');   // the same screen is a "Try again"
+  }
+  if (e.target.closest('[data-back]')) return goBack();
+  t = e.target.closest('[data-tab]');
+  if (t) return goTab(t.getAttribute('data-tab'));
+  t = e.target.closest('[data-share]');
+  if (t) shareEvent(t);
+});
+
+// ---------- Home ----------
+function tileGrid(keys, cls) {
+  return '<div class="' + (cls || 'grid') + '">' + keys.map(function (k) {
+    return '<button type="button" class="tile" data-go="' + k + '"><span class="ico">' + svg(k) + '</span>' + esc(TILE_NAMES[k]) + '</button>';
+  }).join('') + '</div>';
+}
+var HOME_SHAPE = '<div class="uprow">' + sk('36px', 36) + '<div class="skcol">' + sk('60%', 13) + sk('40%', 10) + '</div></div>';
+// One line of the "what's coming up" card at the top of Home.
+function upRow(icon, title, sub, more) {
+  var tag = more && more.go ? 'button type="button" data-go="' + more.go + '"' : 'div';
+  return '<' + tag + ' class="uprow' + (more && more.biz ? ' biz' : '') + '"><span class="ico">' + svg(icon, more && more.biz ? '#111111' : '', 20) + '</span>' +
+    '<span class="bizt"><b>' + esc(title) + '</b><small>' + esc(sub) + '</small></span>' + (more && more.go ? svg('chev', '#2484C6', 18, 2.5) : '') + '</' + tag.split(' ')[0] + '>';
+}
+function renderHome() {
+  var html = '<div class="card upnext"><div id="meet" class="slot">' + (readCache('getMeeting') ? '' : HOME_SHAPE) + '</div><div id="banner" class="slot">' + (readCache('getHome') ? '' : HOME_SHAPE + HOME_SHAPE) + '</div></div>' +
+    tileGrid(['celebrants', 'events', 'news', 'positions', 'business', 'resources'], 'grid homegrid') + '<div id="holi" class="slot"></div>';
+  content.innerHTML = html;
+  var my = ++requestId;
+  var oldMeet = readCache('getMeeting');
+  if (oldMeet) applyMeeting(oldMeet);
+  var old = readCache('getHome');
+  if (old) applyHome(old);
+  fitHome();
+  // The meeting call is small and fast, so the pill and banner show first.
+  var noMeeting = function () { if (my === requestId && !oldMeet) document.getElementById('meet').innerHTML = ''; };
+  google.script.run.withFailureHandler(noMeeting).withSuccessHandler(function (m) {
+    if (!m || m.error || m.needCode) return noMeeting();
+    if (my !== requestId) return;
+    saveCache('getMeeting', m);
+    applyMeeting(m);
+  }).api('getMeeting', CODE);
+  var noHome = function () { if (my === requestId && !old) document.getElementById('banner').innerHTML = ''; };
+  google.script.run.withFailureHandler(noHome).withSuccessHandler(function (d) {
+    if (my === requestId && d && d.needCode) { saveCode(''); clearCache(); return renderCode(d.error); }
+    if (!d || d.error) return noHome();
+    if (my !== requestId) return;
+    saveCache('getHome', d);
+    applyHome(d);
+  }).api('getHome', CODE);
+}
+function applyMeeting(m) {
+  var el = document.getElementById('meet');
+  if (!el) return;
+  var now = Date.now();
+  var next = m.nextMeeting && !(m.nextMeeting.ms && m.nextMeeting.ms < now) ? m.nextMeeting : null;
+  var biz = m.business && !(m.business.ms && m.business.ms < now) ? m.business : null;
+  var home = readCache('getHome') || {};
+  var bizElection = biz && home.nextElection && biz.date === home.nextElection;
+  var out = '';
+  var meeting = 'Business meeting' + (bizElection ? ' + elections' : '');
+  if (next && biz && next.date === biz.date) {   // same night: one line covers both
+    out = upRow('business', next.date + ' \u00B7 ' + next.time, (next.type || 'Regular meeting') + ', then ' + meeting.toLowerCase(), { biz: true });
+  } else {
+    var nextRow = next ? upRow('events', next.date + ' \u00B7 ' + next.time, 'Next meeting' + (next.type ? ' \u00B7 ' + next.type : '')) : '';
+    var bizRow = biz ? upRow('business', meeting + ' ' + biz.date, biz.time, { biz: true }) : '';
+    out = next && biz && biz.ms < next.ms ? bizRow + nextRow : nextRow + bizRow;
+  }
+  el.innerHTML = out;
+  fitHome();
+}
+var ELECTION_NOTICE_DAYS = 30;
+function applyHome(d) {
+    var hol = document.getElementById('holi');
+    if (hol) hol.innerHTML = d.holiday ? '<button type="button" class="tile holitile holirow" data-go="holiday"><span class="ico" aria-hidden="true">\uD83C\uDF84</span><span>Holiday Alkathons</span></button>' : '';
+    var nt = content.querySelector('.grid [data-go="news"]');
+    if (nt && d.latestNews) nt.classList.add('hasnews');
+    var b = document.getElementById('banner');
+    if (!b) return;
+    var out = '';
+    if ('nextMeeting' in d) applyMeeting({ nextMeeting: d.nextMeeting, business: d.business });
+    var bizElection = d.business && d.nextElection && d.business.date === d.nextElection;
+    var electionSoon = d.nextElectionMs && d.nextElectionMs - Date.now() <= ELECTION_NOTICE_DAYS * 86400000;
+    if (electionSoon && !bizElection) out += upRow('practices', 'Elections: ' + d.nextElection, 'See Service Positions for open seats');
+    if (d.latestNews) out += upRow('news', d.latestNews['Subject'], 'Latest announcement \u00B7 ' + d.latestNews['Date'], { go: 'news' });
+    b.innerHTML = out;
+    fitHome();
+}
+
+// ---------- Holiday events (tile shows only while the "Holiday Events" tab has upcoming rows) ----------
+function renderHoliday(d) {
+  var days = d.days || [];
+  var html = '<div class="holihead"><span class="holieye">Holiday season</span>' +
+    '<span class="big">Spend the holidays with A.A. friends</span>' +
+    '<span class="sub">Alkathons and holiday meetings. The one closest to us is marked for each day.</span></div>';
+  if (!days.length) html += '<div class="card pad">Nothing coming up right now. Check back soon.</div>';
+  days.forEach(function (g) {
+    html += '<div class="label holilabel">' + esc([g.holiday, g.when].filter(Boolean).join(' · ')) + '</div>';
+    g.events.forEach(function (e) {
+      html += '<div class="card event' + (e.near ? ' holinear' : '') + '"><div class="badge holibadge"><small>' + esc(g.mon) + '</small><b>' + esc(g.day) + '</b></div>' +
+        '<div class="main" style="display:flex;flex-direction:column;gap:3px;min-width:0">' +
+        (e.near ? '<span class="holistar">★ Closest to us</span>' : '') +
+        (e.flyer ? '<a class="t" href="' + esc(e.flyer) + '" target="_blank" rel="noopener">' + esc(e.title) + '</a>' : '<span class="t" style="text-decoration:none">' + esc(e.title) + '</span>') +
+        '<span class="note">' + esc([e.loc, e.time].filter(Boolean).join(' · ')) + '</span>' +
+        (e.det ? '<span style="font-size:14px">' + esc(e.det) + '</span>' : '') +
+        (e.flyer ? '<a href="' + esc(e.flyer) + '" target="_blank" rel="noopener" style="font-size:13px;font-weight:bold">View flyer' + (/\.pdf($|\?)/i.test(e.flyer) ? ' (PDF)' : '') + ' →</a>' : '') +
+        (e.mail ? '<a href="mailto:' + esc(e.mail) + '" style="font-size:13px;font-weight:bold">Email ' + esc(e.mail) + ' →</a>' : '') +
+        (e.cal ? eventButtons(e.cal, calendarButtons(e.cal, 0, APP_URL + '?hics=' + e.row)) : '') +
+        '</div></div>';
+    });
+  });
+  if (OPT.intergroupPhone) html += '<div class="card pad"><span style="font-size:15px;color:var(--ink)">Need to talk? Call ' + esc(OPT.intergroupName || 'Intergroup') + ': <a href="tel:' + esc(dial(OPT.intergroupPhone)) + '"><b>' + esc(OPT.intergroupPhone) + '</b></a></span></div>';
+  html +=
+    '<div class="note" style="text-align:center">If you go, bring a friend or a newcomer along. Happy holidays, everyone.</div>';
+  content.innerHTML = html;
+}
+
+// ---------- Resources  ----------
+// Rows with no link in Settings.gs are hidden.
+function dial(p) { return String(p || '').replace(/[^0-9+]/g, ''); }
+function storeLink(ios, android) {
+  return /android/i.test(navigator.userAgent) ? 'https://play.google.com/store/apps/details?id=' + android : 'https://apps.apple.com/app/id' + ios;
+}
+function renderResources() {
+  var groups = [
+    ['Find a meeting', [
+      ['Meeting Guide app', 'Install: meetings near you', storeLink('1042822181', 'org.meetingguide')],
+      ['Everything AA app', 'Install: meetings, readings and more', storeLink('1565768051', 'com.bigbook3')],
+      ['Online meetings (OIAA)', 'aa-intergroup.org', 'https://aa-intergroup.org/meetings/'],
+      [OPT.intergroupName || 'Intergroup', 'Local A.A. meetings and events', OPT.intergroupSite]
+    ]],
+    ['Talk to someone', [
+      ['Call ' + (OPT.intergroupName || 'Intergroup'), OPT.intergroupPhone, OPT.intergroupPhone ? 'tel:' + dial(OPT.intergroupPhone) : '']
+    ]],
+    ['Our group', [
+      [SHORT_NAME + ' website', 'Our group site', OPT.site],
+      ['Newcomer packet', 'For anyone new to A.A.', OPT.newcomer],
+      ['For professionals', 'About A.A. and our group', OPT.professionals]
+    ]],
+    ['A.A. as a whole', [
+      ['aa.org', 'A.A. World Services: literature and more', 'https://www.aa.org/']
+    ]]
+  ];
+  content.innerHTML = groups.map(function (g) {
+    var rows = g[1].filter(function (l) { return l[2]; });
+    if (!rows.length) return '';
+    return '<div class="label">' + esc(g[0]) + '</div><div class="card list">' + rows.map(function (l) {
+      return '<a class="row linkrow" href="' + esc(l[2]) + '"' + (/^tel:/.test(l[2]) ? '' : ' target="_blank" rel="noopener"') + '>' +
+        '<div class="main"><span class="t">' + esc(l[0]) + '</span><span class="s">' + esc(l[1]) + '</span></div>' + svg('chev', '#2484C6', 18, 2.5) + '</a>';
+    }).join('') + '</div>';
+  }).join('') +
+    '<div class="foot">' + esc(FOOTER) + '</div>';
+}
+
+// ---------- Service positions ----------
+function positionRows(list) {
+  return '<div class="card list">' + list.map(function (p) {
+    var right = p.open ? '<span class="open">Open seat</span>' :
+      '<div class="right"><span>' + esc(p.who) + '</span>' +
+      (p.key ? '<span class="key">' + svg('key', '#2484C6', 14, 2.2) + 'Key: ' + esc(p.key) + '</span>' : '') + '</div>';
+    if (p.open && p.key) right = '<div class="right"><span class="open">Open seat</span><span class="key">' + svg('key', '#2484C6', 14, 2.2) + 'Key: ' + esc(p.key) + '</span></div>';
+    return '<div class="row"><div class="main"><span class="t">' + esc(p.role) + '</span><span class="s">' +
+      esc([p.term, p.sobriety ? p.sobriety + ' sobriety suggested' : ''].filter(Boolean).join(' · ')) + '</span></div>' + right + '</div>';
+  }).join('') + '</div>';
+}
+function renderPositions(d) {
+  var html = '<div class="note">' + esc(d.quarterLabel) + (d.nextElection ? '. Next election: ' + esc(d.nextElection) + '.' : '') + '</div>';
+  if (d.yearly.length) html += '<div class="label">Yearly positions</div>' + positionRows(d.yearly);
+  if (d.quarterly.length) html += '<div class="label">This quarter</div>' + positionRows(d.quarterly);
+  if (d.other.length) html += '<div class="label">Committee liaisons</div>' + positionRows(d.other);
+  html += '<button type="button" class="btn2" data-go="guide">What does each position do?</button>';
+  content.innerHTML = html;
+}
+
+// ---------- Phone list ----------
+var people = [];
+function renderPhone(d) {
+  people = d.people || [];
+  content.innerHTML = '<label class="search">Search by name<input type="search" id="q" placeholder="Type a name" autocomplete="off"></label>' +
+    '<div class="card list" id="plist"></div>' +
+    '<div class="note">Members only. Please keep these numbers within the group.' + (d.updated ? ' Updated ' + esc(d.updated) + '.' : '') + '</div>';
+  document.getElementById('q').addEventListener('input', function () { drawPeople(this.value); });
+  drawPeople('');
+}
+function drawPeople(q) {
+  q = (q || '').trim().toLowerCase();
+  var list = q ? people.filter(function (p) { return p.name.toLowerCase().indexOf(q) >= 0; }) : people;
+  var el = document.getElementById('plist');
+  if (!list.length) { el.innerHTML = '<div class="row"><span class="note">' + (q ? 'No one matches "' + esc(q) + '".' : 'No one is on the list yet.') + '</span></div>'; return; }
+  el.innerHTML = list.map(function (p) {
+    return '<div class="person"><div class="main"><span style="font-size:15px;font-weight:bold;color:var(--ink)">' + esc(p.name) +
+      (p.pronouns ? ' <span style="font-weight:normal;font-size:12px;color:var(--muted)">' + esc(p.pronouns) + '</span>' : '') + '</span>' +
+      '<span style="font-size:14px">' + esc(p.phone) + '</span>' +
+      (p.note ? '<span class="note">' + esc(p.note) + '</span>' : '') +
+      (p.sobriety ? '<span class="note">Sobriety date: ' + esc(p.sobriety) + '</span>' : '') +
+      (p.canSponsor ? '<span><span class="chip" style="font-size:11px">Available to sponsor</span></span>' : '') + '</div>' +
+      (p.dial ? '<a class="round solid" href="tel:' + esc(p.dial) + '" aria-label="Call ' + esc(p.name) + '">' + svg('phone', '#FFFFFF', 20) + '</a>' +
+        '<a class="round soft" href="sms:' + esc(p.dial) + '" aria-label="Text ' + esc(p.name) + '">' + svg('sms', '#2484C6', 20) + '</a>' : '') +
+      '</div>';
+  }).join('');
+}
+
+// ---------- Events ----------
+var LEVELS = {
+  'Group Events': { name: 'Group', color: '#111111', tint: '#FFF3D6' },
+  'District Events': { name: 'District', color: '#7747FF', tint: '#EFEAFF' },
+  'Area Events': { name: 'Area', color: '#C2410C', tint: '#FFEDD5' },
+  'Northern New Jersey Events': { name: 'Northern NJ', color: '#C2410C', tint: '#FFEDD5' },
+  'Northeast Region Events': { name: 'Northeast Region', color: '#1A8FE3', tint: '#E3F1FC' }
+};
+var LEVEL_OTHER = { name: 'Regional', color: '#6B7280', tint: '#F3F4F6' };
+function eventLevel(e) { return LEVELS[e['Level'] || e['Section']] || LEVEL_OTHER; }
+// Local is group, district and area events. Everything else
+// has its own page, opened by a small button at the top. Both are in date order.
+var LOCAL_LEVELS = ['Group Events', 'District Events', 'Area Events', 'Northern New Jersey Events'];
+function splitEvents(d) {
+  var out = { local: [], far: [] };
+  (d.events || []).map(function (e, i) { return { e: e, i: i }; }).sort(function (a, b) {
+    var x = a.e['Start'] || '9999', y = b.e['Start'] || '9999';
+    return x < y ? -1 : x > y ? 1 : a.i - b.i;
+  }).forEach(function (x) {
+    out[LOCAL_LEVELS.indexOf(x.e['Level'] || x.e['Section']) >= 0 ? 'local' : 'far'].push(x);
+  });
+  return out;
+}
+function eventsNote(d) {
+  return '<div class="note">In date order.' + (OPT.pullEvents ? ' Includes events from nnjaa.org.' : '') + (d.updated ? ' Updated ' + esc(d.updated) + '.' : '') + '</div>';
+}
+function renderEvents(d) {
+  var ev = splitEvents(d);
+  content.innerHTML = eventsNote(d) +
+    '<div class="evhead"><span class="label">Local</span>' +
+    (ev.far.length ? '<button type="button" class="farbtn" data-go="farevents">Farther away (' + ev.far.length + ')' + svg('chev', '#2484C6', 16, 2.5) + '</button>' : '') + '</div>' +
+    (ev.local.map(eventCard).join('') || '<div class="card pad">No local events right now. Check back soon.</div>');
+}
+function renderFarEvents(d) {
+  content.innerHTML = eventsNote(d) +
+    (splitEvents(d).far.map(eventCard).join('') || '<div class="card pad">Nothing listed right now. Check back soon.</div>');
+}
+function eventCard(x) {
+  var e = x.e, i = x.i, l = eventLevel(e);
+  return '<div class="card event lvlcard" style="border-left-color:' + l.color + '"><div class="badge"><small>' + esc(e['Month'] || '') + '</small><b>' + esc(e['Day'] || '•') + '</b></div>' +
+    '<div class="main" style="display:flex;flex-direction:column;gap:3px;min-width:0">' +
+    '<span class="lvl" style="color:' + l.color + ';background:' + l.tint + ';border-color:' + l.color + '">' + esc(l.name) + '</span>' +
+    (e['Flyer'] ? '<a class="t" href="' + esc(e['Flyer']) + '" target="_blank" rel="noopener">' + esc(e['Title']) + '</a>' : '<span class="t" style="text-decoration:none">' + esc(e['Title']) + '</span>') +
+    '<span class="note">' + esc([e['Location'], e['Date']].filter(Boolean).join(' · ')) + '</span>' +
+    (e['Details'] ? '<span style="font-size:14px">' + esc(e['Details']) + '</span>' : '') +
+    (e['Flyer'] ? '<a href="' + esc(e['Flyer']) + '" target="_blank" rel="noopener" style="font-size:13px;font-weight:bold">View flyer →</a>' : '') +
+    eventButtons(e, calendarButtons(e, i)) +
+    '</div></div>';
+}
+
+function googleCalUrl(e) {
+  var c = function (s) { return String(s).replace(/[-:]/g, ''); };
+  var dates;
+  if (e['All Day'] === 'yes') {
+    var end = new Date(e['End'] + 'T12:00:00');
+    end.setDate(end.getDate() + 1);
+    var p = function (x) { return (x < 10 ? '0' : '') + x; };
+    dates = c(e['Start']) + '/' + end.getFullYear() + p(end.getMonth() + 1) + p(end.getDate());
+  } else {
+    dates = c(e['Start']) + '00/' + c(e['End']) + '00';
+  }
+  var details = [e['Details'], e['Date'] ? 'When: ' + e['Date'] : '', e['Flyer'] ? 'Flyer: ' + e['Flyer'] : '', 'From the ' + GROUP_NAME + ' Members App']
+    .filter(Boolean).join('\n\n');
+  return 'https://calendar.google.com/calendar/render?action=TEMPLATE' +
+    '&text=' + encodeURIComponent(e['Title'] || '') +
+    '&dates=' + dates + '&ctz=' + encodeURIComponent(OPT.timeZone) +
+    '&location=' + encodeURIComponent(e['Location'] || '') +
+    '&details=' + encodeURIComponent(details);
+}
+function calLinks(e, i, icsUrl) {
+  var allDay = e['All Day'] === 'yes';
+  var p = function (x) { return (x < 10 ? '0' : '') + x; };
+  var endExcl = '';
+  if (allDay) {
+    var d = new Date(e['End'] + 'T12:00:00'); d.setDate(d.getDate() + 1);
+    endExcl = d.getFullYear() + '-' + p(d.getMonth() + 1) + '-' + p(d.getDate());
+  }
+  var details = [e['Details'], e['Date'] ? 'When: ' + e['Date'] : '', e['Flyer'] ? 'Flyer: ' + e['Flyer'] : '', 'From the ' + GROUP_NAME + ' Members App']
+    .filter(Boolean).join('\n\n');
+  var enc = encodeURIComponent;
+  var start = allDay ? e['Start'] : e['Start'] + ':00';
+  var end = allDay ? endExcl : e['End'] + ':00';
+  var outlook = function (host) {
+    return 'https://' + host + '/calendar/0/deeplink/compose?path=%2Fcalendar%2Faction%2Fcompose&rru=addevent' +
+      '&subject=' + enc(e['Title'] || '') + '&startdt=' + enc(start) + '&enddt=' + enc(end) +
+      (allDay ? '&allday=true' : '') + '&location=' + enc(e['Location'] || '') + '&body=' + enc(details);
+  };
+  var c = function (x) { return String(x).replace(/[-:]/g, ''); };
+  var yahoo = 'https://calendar.yahoo.com/?v=60&title=' + enc(e['Title'] || '') +
+    (allDay ? '&st=' + c(e['Start']) + '&et=' + c(e['End']) + '&dur=allday' : '&st=' + c(e['Start']) + '00&et=' + c(e['End']) + '00') +
+    '&in_loc=' + enc(e['Location'] || '') + '&desc=' + enc(details);
+  return [
+    ['Google Calendar', googleCalUrl(e)],
+    ['iCalendar', icsUrl || APP_URL + '?ics=' + i],
+    ['Outlook.com', outlook('outlook.live.com')],
+    ['Microsoft 365', outlook('outlook.office.com')],
+    ['Yahoo', yahoo]
+  ];
+}
+function calendarButtons(e, i, icsUrl) {
+  if (!e['Start']) return '<span class="note" style="font-size:12px">Date isn’t specific enough to add to a calendar. See the flyer.</span>';
+  return '<details class="calmenu"><summary>' + svg('events', '#FFFFFF', 16) + ' Add to calendar</summary><div class="calopts">' +
+    calLinks(e, i, icsUrl).map(function (l) {
+      return '<a href="' + esc(l[1]) + '" target="_blank" rel="noopener">' + esc(l[0]) + '</a>';
+    }).join('') + '</div></details>';
+}
+
+// Share sends the event's own details. It never links to this app, which needs the group code.
+function eventButtons(e, calendar) {
+  var text = [e['Title'], e['Date'], e['Location'], e['Flyer'] ? 'Flyer: ' + e['Flyer'] : ''].filter(Boolean).join('\n');
+  return '<div class="acts">' + calendar + '<button type="button" class="sharebtn" data-share="' + esc(text) + '">' + svg('share', '#2484C6', 16, 2.4) + '<span>Share</span></button></div>';
+}
+function shareEvent(btn) {
+  var text = btn.getAttribute('data-share');
+  if (!navigator.share) return textEvent(btn, text);
+  navigator.share({ text: text }).catch(function (e) {
+    if (!e || e.name !== 'AbortError') textEvent(btn, text);   // AbortError: they closed the share sheet
+  });
+}
+// For browsers without a share sheet: start a text on phones, copy the details on computers.
+function textEvent(btn, text) {
+  if (/iphone|ipad|android/i.test(navigator.userAgent)) {
+    var a = document.createElement('a');
+    a.href = 'sms:?&body=' + encodeURIComponent(text);
+    a.click();
+    return;
+  }
+  var label = btn.querySelector('span');
+  navigator.clipboard.writeText(text).then(function () { label.textContent = 'Copied'; }, function () { label.textContent = 'Could not copy'; });
+}
+
+// ---------- Announcements ----------
+function renderNews(d) {
+  var items = d.items || [];
+  var html = items.length ? '' : '<div class="card pad">No announcements right now.</div>';
+  items.forEach(function (n) {
+    html += '<div class="card pad"><span class="note">' + esc(n['Date']) + '</span>' +
+      '<span style="font-size:17px;font-weight:bold;color:var(--ink)">' + esc(n['Subject']) + '</span>' +
+      '<span class="pre" style="font-size:15px">' + esc(n['Body']) + '</span>' +
+      (n['Link'] ? '<a class="btn2" style="margin-top:6px" href="' + esc(n['Link']) + '" target="_blank" rel="noopener">More details</a>' : '') +
+      '</div>';
+  });
+  content.innerHTML = html;
+}
+
+// ---------- Treasury ----------
+function renderTreasury(d) {
+  var t = d.totals || {};
+  var html = '<div class="banner"><span style="font-size:13px;color:#FFCA66">Currently available</span>' +
+    '<span style="font-size:40px;font-weight:bold;line-height:1.15">' + esc(t.available || '—') + '</span>' +
+    '<span style="font-size:12px;color:#FFCA66">From the Checkbook Register' + (d.latestDate ? ', latest entry ' + esc(d.latestDate) : '') + '</span></div>' +
+    '<div class="money">' +
+    '<div class="card"><small>Total funds</small><b>' + esc(t.total || '—') + '</b></div>' +
+    '<div class="card"><small>Prudent reserve</small><b>' + esc(t.reserve || '—') + '</b></div>' +
+    (t.anniversary ? '<div class="card"><small>Anniversary</small><b>' + esc(t.anniversary) + '</b></div>' : '') + '</div>' +
+    '<div class="label">Recent activity</div><div class="card list">';
+  (d.recent || []).forEach(function (r) {
+    html += '<div class="row"><div class="main"><span style="font-size:14px;color:var(--ink)">' + esc(r.what) + '</span><span class="s">' +
+      esc(r.date) + (r.how ? ' · ' + esc(r.how) : '') + '</span></div><span class="' + (r.isOut ? 'out' : 'in') + '">' + esc(r.amount) + '</span></div>';
+  });
+  html += '</div>';
+  content.innerHTML = html;
+}
+
+// ---------- Minutes ----------
+function renderMinutes(d) {
+  var items = d.items || [];
+  var html = items.length ? '' : '<div class="card pad">No minutes found.</div>';
+  var last = '';
+  items.forEach(function (m) {
+    if (m['Year'] !== last) {
+      if (last) html += '</div>';
+      html += '<div class="label">' + esc(m['Year']) + '</div><div class="card list">';
+      last = m['Year'];
+    }
+    html += '<a class="row linkrow" href="' + esc(m['Url']) + '" target="_blank" rel="noopener"><span style="font-size:15px">' + esc(m['Title']) + '</span>' + svg('chev', '#2484C6', 18, 2.5) + '</a>';
+  });
+  if (last) html += '</div>';
+  content.innerHTML = html;
+}
+
+// ---------- Position guide ----------
+function renderGuide(d) {
+  content.innerHTML = (d.positions || []).map(function (p) {
+    return '<div class="card pad"><span style="font-size:17px;font-weight:bold;color:var(--ink)">' + esc(p.role) + '</span>' +
+      '<div style="display:flex;gap:6px;flex-wrap:wrap">' +
+      (p.term ? '<span class="chip">Term: ' + esc(p.term) + '</span>' : '') +
+      (p.sobriety ? '<span class="chip">Sobriety: ' + esc(p.sobriety) + '</span>' : '') + '</div>' +
+      (p.bullets.length ? '<ul class="bul">' + p.bullets.map(function (b) { return '<li>' + esc(b) + '</li>'; }).join('') + '</ul>' : '<span class="note">No description yet.</span>') +
+      '</div>';
+  }).join('');
+}
+
+// ---------- Book of Motions ----------
+var motions = [];
+function renderMotions(d) {
+  motions = d.items || [];
+  content.innerHTML = '<label class="search">Search motions<input type="search" id="mq" placeholder="Word or motion number" autocomplete="off"></label>' +
+    '<div id="mlist" style="display:flex;flex-direction:column;gap:12px"></div>';
+  document.getElementById('mq').addEventListener('input', function () { drawMotions(this.value); });
+  drawMotions('');
+}
+function drawMotions(q) {
+  q = (q || '').trim().toLowerCase();
+  var list = q ? motions.filter(function (m) { return (m.n + ' ' + m.text + ' ' + m.date).toLowerCase().indexOf(q) >= 0; }) : motions;
+  document.getElementById('mlist').innerHTML = list.length ? list.map(function (m) {
+    var passed = /pass/i.test(m.outcome);
+    return '<div class="card pad"><div style="display:flex;justify-content:space-between;gap:8px"><span style="font-size:12px;font-weight:bold;color:var(--teal)">Motion ' + esc(m.n) +
+      '</span><span class="note" style="font-size:12px">' + esc(m.date) + '</span></div><span style="font-size:15px;color:var(--ink)">' + esc(m.text) + '</span>' +
+      (m.outcome ? '<span style="align-self:flex-start;font-size:12px;font-weight:bold;border-radius:999px;padding:3px 10px;' +
+        (passed ? 'color:#15803D;background:#DCFCE7' : 'color:#991B1B;background:#FEE2E2') + '">' + esc(m.outcome) + '</span>' : '') + '</div>';
+  }).join('') : '<div class="card pad">' + (q ? 'No motions match "' + esc(q) + '".' : 'Nothing here yet.') + '</div>';
+}
+
+// ---------- Group business ----------
+function renderBusiness() {
+  content.innerHTML = '<div class="note">What each position does, treasury, contributions, minutes, and the Books our group conscience keeps.</div>' +
+    tileGrid(['guide', 'treasury', 'seventh', 'minutes', 'motions', 'practices'].filter(function (k) { return k !== 'seventh' || OPT.contribute; }), 'grid grid2');
+}
+
+// ---------- 7th Tradition ----------
+// The link comes from CONTRIBUTION_LINK in Settings.gs.
+// For Venmo use a venmo.com/u/NAME link: phones open those in the Venmo app.
+function renderSeventh() {
+  content.innerHTML = '<div class="card pad" style="gap:12px"><b style="font-size:20px;line-height:1.3;color:var(--ink)">Our group is self-supporting</b>' +
+    '<span>Contributions from members cover our rent, coffee and literature. Give what you can. If you can\'t right now, keep coming back.</span>' +
+    '<a class="btnsolid" href="' + esc(OPT.contribute) + '" target="_blank" rel="noopener">Contribute online</a></div>' +
+    '<div class="hsteps"><span class="hh">Keep it anonymous</span><span>If the payment app allows it, set the payment to <b>Private</b>, and leave A.A. out of the note.</span></div>';
+}
+
+// ---------- Celebrants ----------
+function renderCelebrants(d) {
+  var items = d.items || [];
+  var html = '<div class="banner"><span class="eyebrow">Celebrating in ' + esc(d.monthName) + '</span>' +
+    (d.anniversaryNight ? '<span class="big">Anniversary Night: ' + esc(d.anniversaryNight) + '</span>' : '') +
+    '<span class="sub">Come celebrate with them.</span></div>';
+  if (!items.length) {
+    html += '<div class="card pad">No sobriety anniversaries on the phone list this month.</div>';
+  } else {
+    html += '<div class="card list">' + items.map(function (c) {
+      return '<div class="row"><div style="display:flex;align-items:center;gap:12px;min-width:0">' +
+        '<div class="badge" style="width:54px;align-self:center"><b>' + esc(c.years) + '</b><small>' + (c.years === 1 ? 'YEAR' : 'YEARS') + '</small></div>' +
+        '<div class="main"><span class="t">' + esc(c.name) +
+        (c.pronouns ? ' <span style="font-weight:normal;font-size:12px;color:var(--muted)">' + esc(c.pronouns) + '</span>' : '') +
+        '</span><span class="s">' + esc(c.dateLabel) + '</span></div></div></div>';
+    }).join('') + '</div>';
+  }
+  html += '<div class="note">From the sobriety dates on the members phone list.</div>';
+  content.innerHTML = html;
+}
+
+// ---------- Book of Current Practices ----------
+function renderPractices(d) {
+  var html = '';
+  (d.items || []).forEach(function (p) {
+    html += '<div class="card pad"><div style="display:flex;justify-content:space-between;gap:8px"><span style="font-size:12px;font-weight:bold;color:var(--teal)">Motion ' + esc(p.n) +
+      ' &middot; ' + esc(p.type) + '</span><span class="note" style="font-size:12px">' + esc(p.date) + '</span></div><span style="font-size:15px;color:var(--ink)">' + esc(p.text) + '</span>' +
+      (p.note ? '<span class="note">' + esc(p.note) + '</span>' : '') + '</div>';
+  });
+  if (!html) html = '<div class="card pad">Nothing here yet.</div>';
+  content.innerHTML = html;
+}
+
+go('home');
+</script>
+</body>
+</html>

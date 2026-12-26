@@ -1,0 +1,161 @@
+# Members app for an A.A. group: setup guide
+
+This is a small phone app for your group's members. It shows your next meeting, phone list, service positions, events, announcements, treasury, minutes and motions. Members open a link and type a group code. They don't need a Google account.
+
+It runs free on your group's own Google account, and you update it by typing in Google Sheets. You don't need to know how to code. Plan on about an hour, plus time to type in your phone list.
+
+This was made by A.A. members to share with other groups. It is not an official A.A. product. Take it to your group conscience before you put anyone's information in it.
+
+## Keep members' information private
+
+Please read this part first and share it with your group.
+
+- **Ask before you add anyone.** Each person decides whether to be listed, and what to show.
+- **First name and last initial only**, everywhere: the phone list, positions, minutes and motions.
+- **Anyone with the link and the code can see everything in the app.** That includes phone numbers and sobriety dates, if you add them. Give out the code at the meeting or directly to members. Never put it on a flyer, website or public page.
+- **Change the code on a schedule**, such as every quarter, and whenever it gets out. [Here's how](#change-the-group-code).
+- **Never share the App Data sheet by link.** The phone list is in it. Setup keeps every sheet private, so only your group's Google account can open them. If a helper needs to edit one, share it with that person's email address only.
+- **Protect the Google account.** Use a strong password and turn on 2-Step Verification. Agree on which two trusted servants hold the login, and change the password when they rotate out.
+- **Never post your filled-in sheets or your group code** on GitHub or anywhere public.
+- **When someone asks to be removed**, delete their row in the Phone List tab. Check the service positions, announcements and minutes too.
+
+## What you need
+
+- A computer. This is hard to do on a phone.
+- A Google account that belongs to the group, such as a new free Gmail account. Avoid a personal account, because the app would stop if that person left.
+- The five files that came with this guide: **Settings.gs**, **Code.gs**, **Setup.gs**, **Index.html** and **appsscript.json**.
+
+## Part 1: Put the files into Google (15 minutes)
+
+Sign in to the group's Google account, and only that account. A private or incognito window makes this easy. Being signed in to several Google accounts can cause errors.
+
+1. Go to **script.google.com** and click **New project**. Click "Untitled project" at the top and name it for your group.
+2. Click the gear on the left (**Project Settings**) and check **Show "appsscript.json" manifest file in editor**.
+3. Click **Editor** (the **< >** icon) on the left. Now add the files. For each one, open the file that came with this guide, copy everything in it, and paste it in place of whatever is in the box.
+
+| File | How to add it |
+|---|---|
+| Code.gs | It's already in the list. Click it, delete what's there, and paste. |
+| appsscript.json | It's already in the list. Click it, delete what's there, and paste. |
+| Settings.gs | Click **+** next to Files, choose **Script**, and name it **Settings**. Delete what's there and paste. |
+| Setup.gs | Click **+**, choose **Script**, and name it **Setup**. Delete what's there and paste. |
+| Index.html | Click **+**, choose **HTML**, and name it exactly **Index**. Delete what's there and paste. |
+
+Google adds the ".gs" and ".html" endings for you. Click the **Save** icon when you're done.
+
+## Part 2: Fill in your group's details (10 minutes)
+
+1. Click **Settings.gs** in the file list. This is the only code file you edit.
+2. Change the words between the quote marks. Leave the quote marks and commas where they are. For example:
+
+   `GROUP_NAME: 'Your Group Name',` becomes `GROUP_NAME: 'Sunrise Group',`
+
+3. Fill in at least **GROUP_NAME** and **SHORT_NAME**. To hide anything else, leave it as `''`.
+4. If your text has an apostrophe, put a backslash before it: `'St. Mark\'s Group'`.
+5. Click **Save**.
+6. If your group isn't in the Eastern time zone, open **Project Settings** and change **Time zone**.
+
+## Part 3: Run setup once (5 minutes)
+
+1. Click **Setup.gs**. In the menu at the top, next to **Run** and **Debug**, choose **setupApp**. Click **Run**.
+2. Google asks for permission. Click **Review permissions** and choose the group's account.
+3. Google warns that it hasn't verified this app. That's its usual warning for a homemade script. Click **Advanced**, then **Go to (your project name)**. If you see checkboxes, check them all, then continue.
+
+   Google's wording says the script can see and edit all the Drive files in that account. The code uses only the sheets it makes. This is one more reason to use a separate group account.
+
+4. When it finishes, the box at the bottom shows two things: a link to your new **Members App (private)** folder, and your **group code**, a random 6-digit number. Write the code down.
+
+## Part 4: Fill in your sheets
+
+Open the new folder in Google Drive. It has six sheets. Start with **App Data** and add the rest when you're ready. The app works with empty sheets.
+
+**Three rules for every sheet**
+- Leave the bold heading row and the tab names as they are.
+- Type dates like **3/15/2027**.
+- Type times like **7:30 PM**.
+
+### App Data
+
+| Tab | What to type |
+|---|---|
+| Phone List | One row per person who said yes. **Can Sponsor** is Yes or No. **Sobriety Date** is optional and needs the full date. |
+| Weekly Meetings | One row per meeting. See the example below. |
+| Announcements | Date, title and message. A post shows for 30 days, or until the **Show until** date. |
+| Our Events | **Level** is Group, District, Area or Region. An event disappears after its date. |
+| Holiday Events | Optional. While it has upcoming rows, a Holiday Alkathons button shows on the home screen. **Time** is the text people read. **Start Time** and **End Time** are for the Add to calendar button. |
+| Minutes | Date, title and a link to the document. See the note below. |
+| Events from nnjaa.org, Meta | Leave these alone. The app uses them. |
+
+**Weekly Meetings example.** Leave **Which weeks** blank for a meeting held every week. For anything else, type the weeks of the month: 1, 2, 3, 4, 5 or last.
+
+| Day | Time | Meeting | Which weeks | Skip dates |
+|---|---|---|---|---|
+| Tuesday | 7:30 PM | Step Meeting | | 12/29/2026 |
+| Tuesday | 7:30 PM | Anniversary Night | last | |
+| Tuesday | 8:30 PM | Business Meeting | 2 | |
+
+- Anniversary Night takes the place of the Step Meeting on the last Tuesday, because it's at the same time.
+- There is no 7:30 meeting on December 29, because it's a skip date.
+- Include the words **Business Meeting** in the name, and the app shows a reminder 10 days ahead.
+- Include **Anniversary** or **Celebration** in the name, and the date shows on the Celebrants screen.
+
+**Minutes links.** Members can only open a document you've shared. "Anyone with the link" works for everybody, and it also means anyone who gets that link can read it. Keep full names, phone numbers and personal matters out of minutes you share this way, or leave this tab empty.
+
+### The other five sheets
+
+| Sheet | What to type |
+|---|---|
+| Service Commitments | One tab per year. Type names under the quarter they serve. For a yearly position, type the name under the quarter it starts, and it carries through that year. An empty box shows as "Open seat". Put election dates in the last column. Change, add or remove positions to fit your group. |
+| Position Guide | Already filled in with common positions as a starting point. Change it to match your group. |
+| Checkbook Register | Fill in the starting balance, prudent reserve and anniversary fund at the top of column C. Then add one row per deposit or withdrawal. The totals add themselves. |
+| Book of Motions | Number, date, motion, and Passed or Failed. |
+| Book of Current Practices | Motion number, date, type, the practice, and any notes. |
+
+## Part 5: Turn the app on (5 minutes)
+
+1. Go back to your project at **script.google.com**. Click **Deploy**, then **New deployment**.
+2. Click the gear next to **Select type** and choose **Web app**.
+3. Set **Execute as** to **Me**.
+4. Set **Who has access** to **Anyone**. This lets members in without a Google account. They still need the group code.
+5. Click **Deploy** and copy the **Web app URL**. That's your app's link.
+6. Try it on your phone and type the group code. Tap through every screen.
+
+Before you give it to the group, open the link in a private window. You should see only the code screen. Then open the App Data sheet's address in that same window. Google should refuse to show it.
+
+## Part 6: Share it with members
+
+Give members the link and the code. The code screen shows how to save the app to an iPhone or Android home screen. Each phone remembers the code until you change it.
+
+Members may see a line from Google saying the app was made by a Google Apps Script user. That's normal.
+
+## Keeping it going
+
+**Day to day.** Type in the sheets. Most changes show right away. Announcements, positions on the home screen and holiday events can take 5 minutes, and meeting times 15. To skip the wait, run **refreshAppNow** from Code.gs.
+
+### Change the group code
+1. Open your project, click the gear (**Project Settings**), and scroll to **Script Properties**.
+2. Click **Edit script properties**, change the value next to **APP_CODE**, and save. Use at least 6 digits, up to 12.
+3. Everyone types the new code the next time they open the app. Leave the other properties alone.
+
+**Change a setting.** Edit Settings.gs, save, then click **Deploy**, **Manage deployments**, the pencil, set **Version** to **New version**, and click **Deploy**. Don't choose New deployment, because that makes a different link.
+
+**Get a newer version of the app.** Paste the new Code.gs, Setup.gs and Index.html over the old ones. Keep your own Settings.gs unless the update says otherwise. Then follow the same Manage deployments steps. Don't run setupApp again.
+
+**Each December.** Setup made tabs for two years in Service Commitments. When you need the next one, duplicate a tab, name it for the new year, and replace the names and election dates.
+
+**Northern New Jersey groups.** The app can also list events from nnjaa.org every morning. In Settings.gs, set **PULL_NNJAA_EVENTS** to `true` and fill in **MY_TOWNS** and **MY_DISTRICTS** with your own. Save, run **startEventPull** once from Setup.gs, and publish a new version as described above. To stop, set it to `false`, save, run **stopEventPull**, and publish again.
+
+## If something goes wrong
+
+| What you see | What to do |
+|---|---|
+| "The app isn't set up yet" | Run **setupApp** (Part 3). |
+| "Fill in Settings.gs first" | Change GROUP_NAME in Settings.gs, save, and run setupApp again. |
+| A red error when you save or run | Usually a missing quote mark or comma in Settings.gs. Compare it with the original file. |
+| "Too many wrong codes were tried" | After 20 wrong tries, the app locks for everyone for up to an hour. Wait, then try again. If it keeps happening, change the code. |
+| "Sorry, unable to open the file at this time" | The phone or computer is probably signed in to several Google accounts. Try a private window. |
+| "Could not find the ... header" | A bold heading was changed or deleted in that sheet. Put it back. |
+| A new entry doesn't show | Check that its date looks like 3/15/2027, then wait 15 minutes. |
+| A changed setting doesn't show | Publish a new version (see Change a setting). |
+
+**To shut the app down:** click **Deploy**, **Manage deployments**, then **Archive**. The link stops working. Then delete the folder in Drive if you no longer want the information kept.

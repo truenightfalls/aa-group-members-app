@@ -176,6 +176,39 @@
 
   .top img { background: #fff; }
   .search input, .codein { background: var(--card); color: var(--ink); }
+  .calbar { display: flex; align-items: center; gap: 8px; }
+  .calbar b { flex: 1; text-align: center; font-family: 'Playfair Display', Georgia, serif; font-size: 20px; color: var(--ink); }
+  .calbar .back:disabled { opacity: .35; cursor: default; }
+  .caltoday { padding: 0 14px; }
+  @media (max-width: 360px) { .calbar { gap: 4px; } .calbar b { font-size: 16px; white-space: nowrap; } .caltoday { padding: 0 8px; } }
+  .calgrid { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 2px; padding: 8px; flex-shrink: 0; }
+  .calw { text-align: center; font-size: 12px; font-weight: bold; color: var(--muted); }
+  .cald { min-height: 46px; padding: 4px 0; border: 2px solid transparent; border-radius: 10px; background: none; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 3px; color: var(--ink); font-size: 15px; cursor: pointer; }
+  .cald.today { border-color: var(--teal); font-weight: 800; }
+  .cald.sel { background: var(--tint); }
+  .dots { display: flex; gap: 3px; height: 6px; }
+  .dots i, .legend i { width: 6px; height: 6px; border-radius: 3px; display: inline-block; }
+  .legend { display: flex; flex-wrap: wrap; gap: 4px 14px; font-size: 12px; color: var(--muted); }
+  .legend span { display: flex; align-items: center; gap: 5px; }
+  .calitem { display: flex; gap: 12px; padding: 10px 14px; border-bottom: 1px solid var(--line); }
+  .calitem:last-child { border-bottom: none; }
+  .calitem.alert, .post.alert, .uprow.alert { background: #FEF2F2; }
+  .caldate { width: 36px; flex-shrink: 0; display: flex; flex-direction: column; align-items: center; line-height: 1.2; }
+  .caldate small { font-size: 11px; color: var(--muted); }
+  .caldate b { font-size: 19px; color: var(--ink); }
+  .calitem .main { display: flex; flex-direction: column; gap: 3px; min-width: 0; }
+  .calitem .t { font-size: 15px; font-weight: bold; color: var(--ink); }
+  .calitem a.t { color: var(--teal); }
+  .calitem .s { font-size: 12px; color: var(--muted); }
+  .post.alert { border: 2px solid #B91C1C; }
+  .uprow.alert .ico { background: #B91C1C; }
+  .catline { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 6px; }
+  .postform { gap: 12px; }
+  .postform label { display: flex; flex-direction: column; gap: 4px; font-size: 13px; font-weight: bold; color: var(--ink); }
+  .postform small { font-weight: normal; color: var(--muted); }
+  .postform input, .postform select, .postform textarea { width: 100%; min-width: 0; min-height: 46px; border: 1px solid var(--pill); border-radius: 10px; padding: 8px 12px; font: inherit; font-weight: normal; font-size: 16px; background: var(--card); color: var(--ink); }
+  .namerow { display: grid; grid-template-columns: minmax(0, 2fr) minmax(0, 1fr); gap: 10px; }
+  html[data-theme="dark"] .calitem.alert, html[data-theme="dark"] .post.alert, html[data-theme="dark"] .uprow.alert { background: #3B1219; }
 </style>
 </head>
 <body>
@@ -203,6 +236,8 @@ var OPT = JSON.parse(<?= resourcesJson ?>);
 var GROUP_NAME = <?= groupName ?>;
 var SHORT_NAME = <?= shortName ?>;
 var FOOTER = <?= footer ?>;
+
+var CALENDAR_LINK = function () { return ''; };
 
 var ICON = {
   seventh: '<path d="M12 20s-7.5-4.6-7.5-10A4.2 4.2 0 0 1 12 7.4 4.2 4.2 0 0 1 19.5 10c0 5.4-7.5 10-7.5 10z"/>',
@@ -253,7 +288,9 @@ var SCREENS = {
   business: { title: 'Group Business', local: true, render: renderBusiness },
   holiday: { title: 'Holiday Alkathons', fn: 'getHoliday', render: renderHoliday },
   resources: { title: 'Resources', local: true, render: renderResources },
-  seventh: { title: '7th Tradition', fn: 'getSeventh', render: renderSeventh }
+  seventh: { title: '7th Tradition', fn: 'getSeventh', render: renderSeventh },
+  calendar: { title: 'Calendar', local: true, render: renderCalendar },
+  post: { title: 'New Announcement', local: true, render: renderPost }
 };
 var TABS = ['home', 'events', 'phone'];
 var TILES = ['celebrants', 'positions', 'phone', 'events', 'news', 'treasury', 'minutes', 'guide', 'motions', 'practices'];
@@ -484,7 +521,7 @@ var swipe = null;
 stageEl.addEventListener('touchstart', function (e) {
   swipe = null;
   if (e.touches.length !== 1 || stack.length < 2 || move || current === 'code') return;
-  if (e.target.closest('input, .calopts')) return;
+  if (e.target.closest('input, textarea, select, .calopts')) return;
   swipe = { x: e.touches[0].clientX, y: e.touches[0].clientY, at: Date.now(), dx: 0, ghost: null };
 }, { passive: true });
 stageEl.addEventListener('touchmove', function (e) {
@@ -567,6 +604,147 @@ document.addEventListener('click', function (e) {
   if (t) shareEvent(t);
 });
 
+// ---------- Month calendar ----------
+var calMonth = '';    // '' means this month
+var calDay = '';      // a tapped day, or '' for the whole month
+var calData = null;
+var CAL_KINDS = {
+  meeting: { color: '#2484C6', name: 'Meeting' },
+  business: { color: '#C2410C', name: 'Business' },
+  elections: { color: '#7747FF', name: 'Elections' },
+  event: { color: '#1A8FE3', name: 'Event' },
+  holiday: { color: '#15803D', name: 'Holiday' },
+  notice: { color: '#6B7280', name: 'Announcement' },
+  alert: { color: '#B91C1C', name: 'Cancellation' }
+};
+function renderCalendar() {
+  calDay = '';
+  if (calData && calData.month === calMonth) drawCalendar(); else loadCalendar(calMonth);
+}
+function loadCalendar(month) {
+  calDay = '';
+  content.innerHTML = '<div class="loading"><div class="spin" aria-label="Loading"></div></div>';
+  var my = ++requestId;
+  var fail = function (msg) {
+    if (my !== requestId) return;
+    content.innerHTML = '<div class="err">' + esc(msg || 'Something went wrong.') + '</div><button type="button" class="btn2" data-cal="retry">Try again</button>';
+  };
+  calMonth = month;
+  google.script.run.withFailureHandler(function (e) { fail(e && e.message); }).withSuccessHandler(function (d) {
+    if (my !== requestId) return;
+    if (d && d.needCode) { saveCode(''); clearCache(); return renderCode(d.error); }
+    if (!d || d.error) return fail(d && d.error);
+    calData = d;
+    calMonth = d.month;
+    drawCalendar();
+  }).api('getCalendar', CODE, month);
+}
+function shiftMonth(by) {
+  var p = calData.month.split('-');
+  var d = new Date(Number(p[0]), Number(p[1]) - 1 + by, 1);
+  loadCalendar(d.getFullYear() + '-' + ('0' + (d.getMonth() + 1)).slice(-2));
+}
+function dayName(ymd) {
+  var p = ymd.split('-');
+  return new Date(Number(p[0]), Number(p[1]) - 1, Number(p[2])).toLocaleDateString('en-US', { weekday: 'long', month: 'long', day: 'numeric' });
+}
+function drawCalendar() {
+  var d = calData;
+  var byDay = {};
+  d.items.forEach(function (x) { (byDay[x.d] = byDay[x.d] || []).push(x); });
+  var cells = ['S', 'M', 'T', 'W', 'T', 'F', 'S'].map(function (w) { return '<span class="calw" aria-hidden="true">' + w + '</span>'; }).join('');
+  for (var b = 0; b < d.firstDay; b++) cells += '<span></span>';
+  for (var n = 1; n <= d.days; n++) {
+    var ymd = d.month + '-' + ('0' + n).slice(-2);
+    var list = byDay[ymd] || [];
+    var kinds = list.map(function (x) { return x.kind; }).filter(function (k, i, a) { return a.indexOf(k) === i; });
+    cells += '<button type="button" class="cald' + (ymd === d.today ? ' today' : '') + (ymd === calDay ? ' sel' : '') + '" data-day="' + ymd + '" aria-label="' +
+      esc(dayName(ymd) + (list.length ? ', ' + list.length + ' listed' : ', nothing listed')) + '" aria-pressed="' + (ymd === calDay) + '"><span>' + n + '</span><span class="dots">' +
+      kinds.slice(0, 4).map(function (k) { return '<i style="background:' + CAL_KINDS[k].color + '"></i>'; }).join('') + '</span></button>';
+  }
+  var used = Object.keys(CAL_KINDS).filter(function (k) { return d.items.some(function (x) { return x.kind === k; }); });
+  var html = '<div class="calbar"><button type="button" class="back" data-cal="prev" aria-label="Previous month"' + (d.canBack ? '' : ' disabled') + '>' + svg('back', '#2484C6', 20, 2.5) + '</button>' +
+    '<b aria-live="polite">' + esc(d.label) + '</b>' +
+    '<button type="button" class="back" data-cal="next" aria-label="Next month"' + (d.canAhead ? '' : ' disabled') + '>' + svg('chev', '#2484C6', 20, 2.5) + '</button>' +
+    '<button type="button" class="farbtn caltoday" data-cal="today">Today</button></div>' +
+    '<div class="card calgrid">' + cells + '</div>' +
+    '<div class="legend">' + used.map(function (k) { return '<span><i style="background:' + CAL_KINDS[k].color + '"></i>' + CAL_KINDS[k].name + '</span>'; }).join('') + '</div>';
+  var shown = calDay ? (byDay[calDay] || []) : d.items;
+  if (calDay) html += '<div class="evhead"><span class="label">' + esc(dayName(calDay)) + '</span><button type="button" class="farbtn" data-day="' + calDay + '">Whole month</button></div>';
+  else html += '<div class="label">All of ' + esc(d.label) + '</div>';
+  if (!shown.length) html += '<div class="card pad">Nothing listed' + (calDay ? ' on this day' : '') + '.</div>';
+  else html += '<div class="card list">' + shown.map(function (x) {
+    var k = CAL_KINDS[x.kind] || CAL_KINDS.event;
+    var p = x.d.split('-');
+    var title = x.url ? '<a class="t" href="' + esc(x.url) + '" target="_blank" rel="noopener">' + esc(x.title) + '</a>' : '<span class="t">' + esc(x.title) + '</span>';
+    return '<div class="calitem' + (x.kind === 'alert' ? ' alert' : '') + '"><span class="caldate"><small>' +
+      new Date(Number(p[0]), Number(p[1]) - 1, Number(p[2])).toLocaleDateString('en-US', { weekday: 'short' }) + '</small><b>' + Number(p[2]) + '</b></span>' +
+      '<span class="main"><span class="lvl" style="color:' + k.color + ';border-color:' + k.color + '">' + esc(x.type) + '</span>' + title +
+      (x.time || x.place ? '<span class="s">' + esc([x.time, x.place].filter(Boolean).join(' · ')) + '</span>' : '') + '</span></div>';
+  }).join('') + '</div>';
+  if (CALENDAR_LINK) html += CALENDAR_LINK();
+  content.innerHTML = html;
+}
+document.addEventListener('click', function (e) {
+  if (current !== 'calendar') return;
+  var t = e.target.closest('[data-cal]');
+  if (t) {
+    var what = t.getAttribute('data-cal');
+    if (what === 'prev') shiftMonth(-1);
+    else if (what === 'next') shiftMonth(1);
+    else if (what === 'today') loadCalendar('');
+    else loadCalendar(calMonth);
+    return;
+  }
+  t = e.target.closest('[data-day]');
+  if (t) {
+    var y = mainEl.scrollTop;
+    var v = t.getAttribute('data-day');
+    calDay = calDay === v ? '' : v;
+    drawCalendar();
+    mainEl.scrollTop = y;
+  }
+});
+
+// ---------- Send an announcement ----------
+function renderPost() {
+  var cats = ['Meeting cancellation', 'Meeting change', 'New event', 'General'];
+  content.innerHTML = '<div class="note">Everyone with the group code can send one. It shows after it has been approved.</div>' +
+    '<form id="postform" class="card pad postform" novalidate>' +
+    '<label>What kind?<select name="category"><option value="">Pick one</option>' + cats.map(function (c) { return '<option>' + c + '</option>'; }).join('') + '</select></label>' +
+    '<label>Date it is about<input type="date" name="about"><small>Not needed for General.</small></label>' +
+    '<label>Title<input type="text" name="title" maxlength="80" autocomplete="off"></label>' +
+    '<label>Message<textarea name="message" rows="4" maxlength="600"></textarea></label>' +
+    '<div class="namerow"><label>First name<input type="text" name="first" maxlength="20" autocomplete="given-name"></label>' +
+    '<label>Last initial<input type="text" name="initial" maxlength="2" autocomplete="off"></label></div>' +
+    '<div class="err" id="posterr" role="alert" hidden></div>' +
+    '<button type="submit" class="btnsolid" style="border:0;cursor:pointer;font-family:inherit">Send for approval</button></form>';
+  var form = document.getElementById('postform');
+  form.addEventListener('submit', function (e) {
+    e.preventDefault();
+    var data = {};
+    ['category', 'about', 'title', 'message', 'first', 'initial'].forEach(function (k) { data[k] = form.elements[k].value; });
+    var btn = form.querySelector('button[type="submit"]');
+    var err = document.getElementById('posterr');
+    var my = ++requestId;
+    var fail = function (msg) {
+      if (my !== requestId) return;
+      btn.disabled = false; btn.textContent = 'Send for approval';
+      err.textContent = msg || 'It could not be sent. Please try again.';
+      err.hidden = false;
+    };
+    btn.disabled = true; btn.textContent = 'Sending'; err.hidden = true;
+    google.script.run.withFailureHandler(function () { fail(); }).withSuccessHandler(function (r) {
+      if (my !== requestId) return;
+      if (r && r.needCode) { saveCode(''); clearCache(); return renderCode(r.error); }
+      if (!r || !r.ok) return fail(r && r.error);
+      content.innerHTML = '<div class="card pad" role="status"><b style="font-size:20px;color:var(--ink)">Sent for approval</b><span>' +
+        (r.demo ? 'This is the demo, so nothing was saved.' : 'Thank you. It will show here once it is approved.') + '</span></div>' +
+        '<button type="button" class="btn2" data-back>Back to announcements</button>';
+    }).api('postAnnouncement', CODE, data);
+  });
+}
+
 // ---------- Home ----------
 function tileGrid(keys, cls) {
   return '<div class="' + (cls || 'grid') + '">' + keys.map(function (k) {
@@ -577,7 +755,7 @@ var HOME_SHAPE = '<div class="uprow">' + sk('36px', 36) + '<div class="skcol">' 
 // One line of the "what's coming up" card at the top of Home.
 function upRow(icon, title, sub, more) {
   var tag = more && more.go ? 'button type="button" data-go="' + more.go + '"' : 'div';
-  return '<' + tag + ' class="uprow' + (more && more.biz ? ' biz' : '') + '"><span class="ico">' + svg(icon, more && more.biz ? '#111111' : '', 20) + '</span>' +
+  return '<' + tag + ' class="uprow' + (more && more.biz ? ' biz' : '') + (more && more.alert ? ' alert' : '') + '"><span class="ico">' + svg(icon, more && more.alert ? '#FFFFFF' : more && more.biz ? '#111111' : '', 20) + '</span>' +
     '<span class="bizt"><b>' + esc(title) + '</b><small>' + esc(sub) + '</small></span>' + (more && more.go ? svg('chev', '#2484C6', 18, 2.5) : '') + '</' + tag.split(' ')[0] + '>';
 }
 function renderHome() {
@@ -618,10 +796,10 @@ function applyMeeting(m) {
   var out = '';
   var meeting = 'Business meeting' + (bizElection ? ' + elections' : '');
   if (next && biz && next.date === biz.date) {   // same night: one line covers both
-    out = upRow('business', next.date + ' \u00B7 ' + next.time, (next.type || 'Regular meeting') + ', then ' + meeting.toLowerCase(), { biz: true });
+    out = upRow('business', next.date + ' \u00B7 ' + next.time, (next.type || 'Regular meeting') + ', then ' + meeting.toLowerCase(), { biz: true, go: 'calendar' });
   } else {
-    var nextRow = next ? upRow('events', next.date + ' \u00B7 ' + next.time, 'Next meeting' + (next.type ? ' \u00B7 ' + next.type : '')) : '';
-    var bizRow = biz ? upRow('business', meeting + ' ' + biz.date, biz.time, { biz: true }) : '';
+    var nextRow = next ? upRow('events', next.date + ' \u00B7 ' + next.time, 'Next meeting' + (next.type ? ' \u00B7 ' + next.type : ''), { go: 'calendar' }) : '';
+    var bizRow = biz ? upRow('business', meeting + ' ' + biz.date, biz.time, { biz: true, go: 'calendar' }) : '';
     out = next && biz && biz.ms < next.ms ? bizRow + nextRow : nextRow + bizRow;
   }
   el.innerHTML = out;
@@ -640,7 +818,8 @@ function applyHome(d) {
     var bizElection = d.business && d.nextElection && d.business.date === d.nextElection;
     var electionSoon = d.nextElectionMs && d.nextElectionMs - Date.now() <= ELECTION_NOTICE_DAYS * 86400000;
     if (electionSoon && !bizElection) out += upRow('practices', 'Elections: ' + d.nextElection, 'See Service Positions for open seats');
-    if (d.latestNews) out += upRow('news', d.latestNews['Subject'], 'Latest announcement \u00B7 ' + d.latestNews['Date'], { go: 'news' });
+    var n = d.latestNews;
+    if (n) out += upRow('news', n['Subject'], n['Alert'] ? 'Meeting cancellation \u00B7 ' + n['About'] : 'Latest announcement \u00B7 ' + n['Date'], { go: 'news', alert: n['Alert'] });
     b.innerHTML = out;
     fitHome();
 }
@@ -786,7 +965,7 @@ function eventsNote(d) {
 }
 function renderEvents(d) {
   var ev = splitEvents(d);
-  content.innerHTML = eventsNote(d) +
+  content.innerHTML = '<button type="button" class="btnsolid" data-go="calendar" style="border:0;cursor:pointer;font-family:inherit">' + svg('events', '#FFFFFF', 18) + 'Month calendar</button>' + eventsNote(d) +
     '<div class="evhead"><span class="label">Local</span>' +
     (ev.far.length ? '<button type="button" class="farbtn" data-go="farevents">Farther away (' + ev.far.length + ')' + svg('chev', '#2484C6', 16, 2.5) + '</button>' : '') + '</div>' +
     (ev.local.map(eventCard).join('') || '<div class="card pad">No local events right now. Check back soon.</div>');
@@ -892,20 +1071,20 @@ function textEvent(btn, text) {
 // ---------- Announcements ----------
 function renderNews(d) {
   var items = d.items || [];
-  var html = items.length ? '' : '<div class="card pad">No announcements right now.</div>';
+  var html = '<button type="button" class="btnsolid" data-go="post" style="border:0;cursor:pointer;font-family:inherit">Send an announcement</button>';
+  if (!items.length) html += '<div class="card pad">No announcements right now.</div>';
   items.forEach(function (n) {
-    html += '<div class="card pad"><span class="note">' + esc(n['Date']) + '</span>' +
+    html += '<div class="card pad post' + (n['Alert'] ? ' alert' : '') + '">' +
+      (n['Category'] ? '<div class="catline"><span class="lvl" style="color:' + (n['Alert'] ? '#B91C1C' : 'var(--teal)') + ';border-color:currentColor">' + esc(n['Category']) + '</span><span class="note">' + esc(n['Date']) + '</span></div>'
+        : '<span class="note">' + esc(n['Date']) + '</span>') +
       '<span style="font-size:17px;font-weight:bold;color:var(--ink)">' + esc(n['Subject']) + '</span>' +
+      (n['About'] ? '<span style="font-weight:bold;font-size:14px;color:' + (n['Alert'] ? '#B91C1C' : 'var(--ink)') + '">' + esc(n['About']) + '</span>' : '') +
       '<span class="pre" style="font-size:15px">' + esc(n['Body']) + '</span>' +
+      (n['By'] ? '<span class="note">From ' + esc(n['By']) + '</span>' : '') +
       (n['Link'] ? '<a class="btn2" style="margin-top:6px" href="' + esc(n['Link']) + '" target="_blank" rel="noopener">More details</a>' : '') +
       '</div>';
   });
   content.innerHTML = html;
-}
-
-// Shows only when SHOW_SHEET_LINKS is on in Settings.gs.
-function fullButton(link, label) {
-  return link ? '<a class="btn2" href="' + esc(link) + '" target="_blank" rel="noopener">' + esc(label) + '</a>' : '';
 }
 
 // ---------- Treasury ----------

@@ -26,6 +26,9 @@ const SETTINGS = {
   // Get a group conscience first: this link can show a person's name.
   CONTRIBUTION_LINK: '',
 
+  // Who gets the email when a member's announcement is waiting for approval? '' sends none.
+  ADMIN_EMAIL: '',
+
   // Show members' sobriety dates on the phone list? true or false (no quote marks)
   // Celebrants uses the same dates, whichever you choose. To leave someone out of both, leave their date blank.
   SHOW_SOBRIETY_DATES: false,

@@ -78,18 +78,19 @@ function doGet(e) {
 
 const CODE_MAX_FAILS = 10;   // different wrong codes (from anyone) before a one-hour lockout
 
-function api(name, code) {
+function api(name, code, arg) {
   const block = checkCode_(code);
   if (block) return block;
   const screens = {
     getHome: getHome_, getPositions: getPositions_, getGuide: getGuide_, getTreasury: getTreasury_,
     getPhone: getPhone_, getCelebrants: getCelebrants_, getEvents: getEvents_, getNews: getNews_,
     getMinutes: getMinutes_, getMotions: getMotions_, getPractices: getPractices_,
-    getHoliday: getHoliday_, getMeeting: getMeeting_, getSeventh: getSeventh_
+    getHoliday: getHoliday_, getMeeting: getMeeting_, getSeventh: getSeventh_,
+    getCalendar: getCalendar_, postAnnouncement: postAnnouncement_
   };
   const fn = screens[name];
   if (!fn) return { error: 'Unknown screen.' };
-  const result = fn();
+  const result = fn(arg);
   return result;
 }
 
@@ -148,7 +149,7 @@ function getHome_() {
   const home = cached_('home', function () {
     return safe_(function () {
       const p = readPositions_();
-      const news = readPosts_().slice(0, 1);
+      const news = readPosts_().slice(0, 1);   // a coming cancellation sorts first
       let holiday = 0;
       try { holiday = readHoliday_().length; } catch (e) { holiday = 0; }
       return { nextElection: p.nextElection, nextElectionMs: p.nextElectionMs, quarterLabel: p.quarterLabel, latestNews: news[0] || null, holiday: holiday };
@@ -471,7 +472,7 @@ function getNews_() {
 // A post shows until its "Show until" date, or for 30 days if that was left blank.
 function readPosts_() {
   const sheet = SpreadsheetApp.openById(CONFIG.APP_DATA_ID).getSheetByName('Announcements');
-  if (!sheet || sheet.getLastRow() < 2) return [];
+  if (!sheet || sheet.getLastRow() < 2) return sortPosts_(memberPosts_());
   const values = sheet.getDataRange().getValues();
   const head = values[0].map(function (h) { return clean_(h).toLowerCase(); });
   const col = function (re) { return head.findIndex(function (h) { return re.test(h); }); };
@@ -494,8 +495,7 @@ function readPosts_() {
       'Link': c.link >= 0 ? clean_(r[c.link]) : ''
     });
   });
-  posts.sort(function (a, b) { return b.t - a.t; });
-  return posts;
+  return sortPosts_(posts.concat(memberPosts_()));
 }
 
 // The link can show a person's name, so it's sent only after the group code is checked.
@@ -546,6 +546,241 @@ function getPractices_() {
     }
     sortChrono_(items);
     return { items: items, link: sheetLink_(CONFIG.BOOK_OF_PRACTICES_ID) };
+  });
+}
+
+// ---------------------------------------------------------------------------
+// Member announcements
+// Anyone with the group code can send one. It waits as Pending in the "Member Posts"
+// tab and shows only after someone changes its Status to Approved.
+// ---------------------------------------------------------------------------
+
+const POSTS_TAB = 'Member Posts';
+const POSTS_HEAD = ['Posted', 'Category', 'Title', 'Message', 'Posted By', 'About Date', 'Status', 'Reminded'];
+const POST_CATEGORIES = ['Meeting cancellation', 'Meeting change', 'New event', 'General'];
+const POSTS_MAX_PENDING = 20;   // stops a flood if the code gets out
+const POSTS_MAX_PER_HOUR = 10;
+
+function postsSheet_() {
+  const ss = SpreadsheetApp.openById(CONFIG.APP_DATA_ID);
+  let sheet = ss.getSheetByName(POSTS_TAB);
+  if (sheet) return sheet;
+  sheet = ss.insertSheet(POSTS_TAB);
+  sheet.getRange(1, 1, 1, POSTS_HEAD.length).setValues([POSTS_HEAD]).setFontWeight('bold');
+  sheet.setFrozenRows(1);
+  sheet.getRange('B2:E').setNumberFormat('@');
+  sheet.getRange('G2:G').setDataValidation(
+    SpreadsheetApp.newDataValidation().requireValueInList(['Pending', 'Approved', 'Rejected'], true).build());
+  return sheet;
+}
+
+function memberRows_() {
+  const sheet = SpreadsheetApp.openById(CONFIG.APP_DATA_ID).getSheetByName(POSTS_TAB);
+  if (!sheet || sheet.getLastRow() < 2) return [];
+  return sheet.getDataRange().getValues().slice(1);
+}
+
+// What a member types must never run as a spreadsheet formula.
+function safeCell_(s) {
+  return /^[=+\-@'\t]/.test(s) ? "'" + s : s;
+}
+
+function postAnnouncement_(p) {
+  p = p || {};
+  const category = clean_(p.category);
+  const title = clean_(p.title);
+  const message = String(p.message || '').replace(/\r/g, '').trim();
+  const first = clean_(p.first);
+  const initial = clean_(p.initial).replace(/\.$/, '');
+  const about = String(p.about || '').trim();
+  if (POST_CATEGORIES.indexOf(category) < 0) return { error: 'Pick a category.' };
+  if (!title || title.length > 80) return { error: 'Add a title, up to 80 characters.' };
+  if (!message || message.length > 600) return { error: 'Add a message, up to 600 characters.' };
+  if (!/^[A-Za-zÀ-ɏ][A-Za-zÀ-ɏ'’ \-]{0,19}$/.test(first)) return { error: 'Add your first name.' };
+  if (!/^[A-Za-zÀ-ɏ]$/.test(initial)) return { error: 'Add your last initial, one letter.' };
+  let aboutDate = '';
+  if (about) {
+    const m = about.match(/^(\d{4})-(\d{2})-(\d{2})$/);
+    const d = m ? new Date(Number(m[1]), Number(m[2]) - 1, Number(m[3])) : null;
+    const today = new Date(Utilities.formatDate(new Date(), CONFIG.TIME_ZONE, 'yyyy/MM/dd'));
+    if (!d || d.getMonth() !== Number(m[2]) - 1 || d < today || d - today > 400 * 86400000) return { error: 'Pick a date from today on.' };
+    aboutDate = d;
+  }
+  if (category !== 'General' && !aboutDate) return { error: 'Pick the date this is about.' };
+
+  if (isDemo_()) return { ok: true, demo: true };   // the demo's code is public, so save nothing
+  const lock = LockService.getScriptLock();
+  if (!lock.tryLock(8000)) return { error: 'The app is busy. Please try again in a minute.' };
+  try {
+    const cache = CacheService.getScriptCache();
+    const count = Number(cache.get('postCount') || 0);
+    const pending = memberRows_().filter(function (r) { return /^pending$/i.test(clean_(r[6])); }).length;
+    if (count >= POSTS_MAX_PER_HOUR || pending >= POSTS_MAX_PENDING) {
+      return { error: 'Too many announcements are waiting right now. Please try again later.' };
+    }
+    postsSheet_().appendRow([new Date(), category, safeCell_(title), safeCell_(message),
+      safeCell_(first + ' ' + initial.toUpperCase() + '.'), aboutDate, 'Pending', '']);
+    cache.put('postCount', String(count + 1), 3600);
+  } finally {
+    lock.releaseLock();
+  }
+  return { ok: true };
+}
+
+// Approved member posts that are still current. A post with a date shows through that date,
+// and one without shows for 30 days.
+function memberPosts_() {
+  const today = new Date(Utilities.formatDate(new Date(), CONFIG.TIME_ZONE, 'yyyy/MM/dd'));
+  return memberRows_().map(function (r) {
+    const when = r[0] instanceof Date ? r[0] : parseUsDate_(r[0]);
+    const about = r[5] instanceof Date ? r[5] : parseUsDate_(r[5]);
+    const title = clean_(r[2]);
+    if (!/^approved$/i.test(clean_(r[6])) || !when || !title) return null;
+    let until = about;
+    if (!until) { until = new Date(when.getTime()); until.setDate(until.getDate() + 30); }
+    if (new Date(Utilities.formatDate(until, CONFIG.TIME_ZONE, 'yyyy/MM/dd')) < today) return null;
+    const category = clean_(r[1]);
+    return {
+      t: when.getTime(),
+      'Date': Utilities.formatDate(when, CONFIG.TIME_ZONE, 'EEE, MMM d, yyyy'),
+      'Subject': title,
+      'Body': String(r[3]).trim(),
+      'Link': '',
+      'Category': category,
+      'About': about ? Utilities.formatDate(about, CONFIG.TIME_ZONE, 'EEEE, MMMM d') : '',
+      'AboutYmd': about ? Utilities.formatDate(about, CONFIG.TIME_ZONE, 'yyyy-MM-dd') : '',
+      'By': clean_(r[4]),
+      'Alert': /cancel/i.test(category)
+    };
+  }).filter(Boolean);
+}
+
+// Cancellations first (soonest date first), then everything else, newest first.
+function sortPosts_(posts) {
+  return posts.sort(function (a, b) {
+    if (!!a.Alert !== !!b.Alert) return a.Alert ? -1 : 1;
+    if (a.Alert && a.AboutYmd !== b.AboutYmd) return a.AboutYmd < b.AboutYmd ? -1 : 1;
+    return b.t - a.t;
+  });
+}
+
+// ---------------------------------------------------------------------------
+// Month calendar
+// ---------------------------------------------------------------------------
+
+const CAL_BACK = 12, CAL_AHEAD = 18;   // how many months the arrows reach
+
+function calendarCacheKeys_() {
+  const now = new Date();
+  const keys = [];
+  for (let k = -CAL_BACK; k <= CAL_AHEAD; k++) keys.push('cal-' + Utilities.formatDate(new Date(now.getFullYear(), now.getMonth() + k, 1), CONFIG.TIME_ZONE, 'yyyy-MM'));
+  return keys;
+}
+
+// Everything on one month ('2027-01'), in date and time order. Blank means this month.
+function getCalendar_(ym) {
+  const now = new Date();
+  const year = Number(Utilities.formatDate(now, CONFIG.TIME_ZONE, 'yyyy'));
+  const month = Number(Utilities.formatDate(now, CONFIG.TIME_ZONE, 'M')) - 1;
+  const m = String(ym || '').match(/^(\d{4})-(\d{2})$/);
+  let off = m ? (Number(m[1]) - year) * 12 + (Number(m[2]) - 1 - month) : 0;
+  off = Math.max(-CAL_BACK, Math.min(CAL_AHEAD, off));
+  const first = new Date(year, month + off, 1);
+  const key = Utilities.formatDate(first, CONFIG.TIME_ZONE, 'yyyy-MM');
+  const out = cached_('cal-' + key, function () {
+    return safe_(function () {
+      const days = new Date(first.getFullYear(), first.getMonth() + 1, 0).getDate();
+      const items = [];
+      const add = function (ymd, sort, kind, type, title, time, place, url) {
+        if (ymd.slice(0, 7) === key) items.push({ d: ymd, s: sort, kind: kind, type: type, title: title, time: time || '', place: place || '', url: url || '' });
+      };
+      addMeetings_(first, days, add);
+      // Parts below are extras. If one sheet can't be read, the meetings still show.
+      const tryAdd = function (fn) { try { fn(); } catch (e) { console.error(e); } };
+      tryAdd(function () {
+        calendarEvents_().forEach(function (e) {
+          if (!e['Start']) return;
+          const d = new Date(e['Start'].slice(0, 10) + 'T12:00:00');
+          const end = String(e['End'] || e['Start']).slice(0, 10);
+          const time = e['Start'].length > 10 ? clockLabel_(e['Start'].slice(11)) : '';
+          for (let k = 0; k < 10; k++) {   // an event that runs several days shows on each
+            const ymd = Utilities.formatDate(d, CONFIG.TIME_ZONE, 'yyyy-MM-dd');
+            if (ymd > end && e['End'].slice(11) === '') break;
+            if (k && (ymd > end || e['Start'].length > 10)) break;
+            add(ymd, e['Start'].slice(11) || '00:00', 'event', 'Event', e['Title'], time, e['Location'], e['Flyer']);
+            d.setDate(d.getDate() + 1);
+          }
+        });
+      });
+      tryAdd(function () {
+        readHoliday_().forEach(function (g) {
+          g.events.forEach(function (x) {
+            add(x.cal['Start'].slice(0, 10), x.cal['Start'].slice(11) || '00:00', 'holiday', 'Holiday', x.title, x.time, x.loc, x.flyer);
+          });
+        });
+      });
+      tryAdd(function () {
+        memberPosts_().forEach(function (p) {
+          if (p.AboutYmd) add(p.AboutYmd, '', p.Alert ? 'alert' : 'notice', p.Category, p.Subject, '', '', '');
+        });
+      });
+      items.sort(function (a, b) { return a.d < b.d ? -1 : a.d > b.d ? 1 : a.s < b.s ? -1 : a.s > b.s ? 1 : 0; });
+      items.forEach(function (x) { delete x.s; });
+      return {
+        month: key, label: Utilities.formatDate(first, CONFIG.TIME_ZONE, 'MMMM yyyy'),
+        firstDay: first.getDay(), days: days, items: items
+      };
+    });
+  });
+  if (out && !out.error) {
+    out.today = Utilities.formatDate(now, CONFIG.TIME_ZONE, 'yyyy-MM-dd');
+    out.canBack = off > -CAL_BACK;
+    out.canAhead = off < CAL_AHEAD;
+  }
+  return out;
+}
+
+// "19:30" -> "7:30 PM"
+function clockLabel_(hm) {
+  const h = Number(hm.slice(0, 2));
+  return (h % 12 || 12) + ':' + hm.slice(3, 5) + ' ' + (h < 12 ? 'AM' : 'PM');
+}
+
+function meetingKind_(title) {
+  return /election/i.test(title) ? 'elections' : /business/i.test(title) ? 'business' : 'meeting';
+}
+
+// Meetings come from the Weekly Meetings tab, like the Home screen. Election dates come
+// from the Service Commitments sheet.
+function addMeetings_(first, days, add) {
+  meetingsBetween_(first.getFullYear(), first.getMonth(), 1, days).forEach(function (x) {
+    const at = new Date(x.s);
+    const kind = meetingKind_(x.t);
+    add(Utilities.formatDate(at, CONFIG.TIME_ZONE, 'yyyy-MM-dd'), Utilities.formatDate(at, CONFIG.TIME_ZONE, 'HH:mm'),
+      kind, kind === 'elections' ? 'Elections' : kind === 'business' ? 'Business Meeting' : 'Meeting',
+      x.t, Utilities.formatDate(at, CONFIG.TIME_ZONE, 'h:mm a'), '');
+  });
+  try {
+    electionDates_(first.getFullYear()).forEach(function (d) {
+      add(Utilities.formatDate(d, CONFIG.TIME_ZONE, 'yyyy-MM-dd'), '00:00', 'elections', 'Elections', 'Group elections', '', '');
+    });
+  } catch (e) { console.error(e); }
+}
+
+function electionDates_(year) {
+  const sheet = SpreadsheetApp.openById(CONFIG.SERVICE_COMMITMENTS_ID).getSheetByName(String(year));
+  if (!sheet) return [];
+  const values = sheet.getDataRange().getDisplayValues();
+  const h = findRow_(values, function (r) { return clean_(r[0]) === 'Service Position'; });
+  if (h < 0) return [];
+  const col = values[h].findIndex(function (c) { return /election/i.test(clean_(c)); });
+  return col < 0 ? [] : values.slice(h + 1).map(function (r) { return parseUsDate_(r[col]); }).filter(Boolean);
+}
+
+function calendarEvents_() {
+  return allEvents_().filter(function (e) {
+    return ['Group Events', 'District Events', 'Northern New Jersey Events'].indexOf(e['Level'] || e['Section']) >= 0 ||
+      /^(Area|Group) Events$/.test(e['Level'] || '');
   });
 }
 
@@ -836,6 +1071,6 @@ function splitBullets_(text) {
 
 // Makes every screen show fresh data right away (for example after editing a sheet).
 function refreshAppNow() {
-  CacheService.getScriptCache().removeAll(['meetEvents', 'home', 'news', 'holiday']);
+  CacheService.getScriptCache().removeAll(['meetEvents', 'home', 'news', 'holiday'].concat(calendarCacheKeys_()));
   console.log('Cleared. The app will read the sheets fresh on the next open.');
 }

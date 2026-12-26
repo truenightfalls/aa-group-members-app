@@ -81,12 +81,80 @@ function setupApp() {
     });
   });
 
+  addPostsSheet_(ids.APP_DATA_ID);
+  if (!reminderTimers_().length) ScriptApp.newTrigger('remindPending').timeBased().everyDays(1).atHour(7).create();
+
   const code = String(100000 + parseInt(Utilities.getUuid().replace(/-/g, '').slice(0, 8), 16) % 900000);
   ids.APP_CODE = code;
   props.setProperties(ids);
   console.log('Your sheets are ready: ' + folder.getUrl());
   console.log('Your group code is ' + code + '. To change it: Project Settings > Script Properties > APP_CODE.');
   console.log('Next: fill in the sheets, then Deploy > New deployment > Web app.');
+}
+
+// The "Member Posts" tab, with its Pending / Approved / Rejected drop-down.
+function addPostsSheet_(appDataId) {
+  const ss = SpreadsheetApp.openById(appDataId);
+  if (ss.getSheetByName('Member Posts')) return;
+  const sh = ss.insertSheet('Member Posts');
+  sh.getRange(1, 1, 1, 8).setValues([['Posted', 'Category', 'Title', 'Message', 'Posted By', 'About Date', 'Status', 'Reminded']]).setFontWeight('bold');
+  sh.setFrozenRows(1);
+  sh.getRange('B2:E').setNumberFormat('@');
+  sh.getRange('G2:G').setDataValidation(
+    SpreadsheetApp.newDataValidation().requireValueInList(['Pending', 'Approved', 'Rejected'], true).build());
+}
+
+// ---------------------------------------------------------------------------
+// Email about member announcements waiting for approval
+// ---------------------------------------------------------------------------
+
+const PENDING_REMINDER_DAYS = 3;
+
+/** Upgrading from an older version? Run this once. */
+function startPostReminders() {
+  if (isDemo_()) throw new Error('This is the demo. It sends no email.');
+  if (reminderTimers_().length) throw new Error('The daily reminder check is already on.');
+  if (!SETTINGS.ADMIN_EMAIL) throw new Error('Fill in ADMIN_EMAIL in Settings.gs first.');
+  ScriptApp.newTrigger('remindPending').timeBased().everyDays(1).atHour(7).create();
+}
+
+function reminderTimers_() {
+  return ScriptApp.getProjectTriggers().filter(function (t) { return t.getHandlerFunction() === 'remindPending'; });
+}
+
+/** Run by the daily timer. Only a real timer knows its own ID, so a visitor's browser can't run this. */
+function remindPending(e) {
+  const id = e && e.triggerUid ? String(e.triggerUid) : '';
+  if (!id || !reminderTimers_().some(function (t) { return String(t.getUniqueId()) === id; })) throw new Error('Only the daily timer can run this.');
+  remindPendingPosts_();
+}
+
+// Emails on the first morning after a post arrives, then every few days until its Status changes.
+function remindPendingPosts_() {
+  if (!SETTINGS.ADMIN_EMAIL) return;
+  const ss = SpreadsheetApp.openById(PropertiesService.getScriptProperties().getProperty('APP_DATA_ID'));
+  const sheet = ss.getSheetByName('Member Posts');
+  if (!sheet || sheet.getLastRow() < 2) return;
+  const tz = Session.getScriptTimeZone();
+  const day = function (d) { return Date.parse(Utilities.formatDate(d, tz, 'yyyy-MM-dd')); };
+  const now = new Date();
+  const pending = [];
+  let due = false;
+  sheet.getDataRange().getValues().slice(1).forEach(function (r, i) {
+    if (!/^pending$/i.test(clean_(r[6]))) return;
+    pending.push({ row: i + 2, r: r });
+    if (!(r[7] instanceof Date) || (day(now) - day(r[7])) / 86400000 >= PENDING_REMINDER_DAYS) due = true;
+  });
+  if (!due) return;
+  const date = function (d) { return d instanceof Date ? Utilities.formatDate(d, tz, 'EEE, MMM d') : String(d || ''); };
+  const list = pending.map(function (p) {
+    return [clean_(p.r[1]) + ': ' + clean_(p.r[2]), p.r[5] ? 'About: ' + date(p.r[5]) : '',
+      'From: ' + clean_(p.r[4]) + ', sent ' + date(p.r[0]), String(p.r[3])].filter(String).join('\n');
+  }).join('\n\n');
+  MailApp.sendEmail(SETTINGS.ADMIN_EMAIL,
+    SETTINGS.SHORT_NAME + ' app: ' + pending.length + (pending.length === 1 ? ' announcement' : ' announcements') + ' waiting for approval',
+    list + '\n\nTo decide, open the Member Posts tab and set Status to Approved or Rejected:\n' + ss.getUrl() + '#gid=' + sheet.getSheetId());
+  pending.forEach(function (p) { sheet.getRange(p.row, 8).setValue(now); });
 }
 
 function buildServiceCommitments_(year) {

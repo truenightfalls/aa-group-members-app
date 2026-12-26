@@ -1,6 +1,6 @@
 # Members app for an A.A. group: setup guide
 
-This is a small phone app for your group's members. It shows your next meeting, phone list, service positions, events, announcements, treasury, minutes and motions. Members open a link and type a group code. They don't need a Google account.
+This is a small phone app for your group's members. It shows your next meeting, a month calendar, phone list, service positions, events, announcements, treasury, minutes and motions. Members can send in announcements, which show once you approve them. Members open a link and type a group code. They don't need a Google account.
 
 It runs free on your group's own Google account, and you update it by typing in Google Sheets. You don't need to know how to code. Plan on about an hour, plus time to type in your phone list.
 
@@ -53,6 +53,7 @@ Google adds the ".gs" and ".html" endings for you. Click the **Save** icon when 
    `GROUP_NAME: 'Your Group Name',` becomes `GROUP_NAME: 'Sunrise Group',`
 
 3. Fill in at least **GROUP_NAME** and **SHORT_NAME**. To hide anything else, leave it as `''`.
+   Fill in **ADMIN_EMAIL** with the address that should hear about announcements waiting for approval.
 4. If your text has an apostrophe, put a backslash before it: `'St. Mark\'s Group'`.
 5. Click **Save**.
 6. If your group isn't in the Eastern time zone, open **Project Settings** and change **Time zone**.
@@ -62,6 +63,8 @@ Google adds the ".gs" and ".html" endings for you. Click the **Save** icon when 
 1. Click **Setup.gs**. In the menu at the top, next to **Run** and **Debug**, choose **setupApp**. Click **Run**.
 2. Google asks for permission. Click **Review permissions** and choose the group's account.
 3. Google warns that it hasn't verified this app. That's its usual warning for a homemade script. Click **Advanced**, then **Go to (your project name)**. If you see checkboxes, check them all, then continue.
+
+   One permission is to send email as that account. The app uses it only for the reminder about announcements waiting for approval.
 
    Google's wording says the script can see and edit all the Drive files in that account. The code uses only the sheets it makes. This is one more reason to use a separate group account.
 
@@ -82,7 +85,8 @@ Open the new folder in Google Drive. It has six sheets. Start with **App Data** 
 |---|---|
 | Phone List | One row per person who said yes. **Can Sponsor** is Yes or No. **Sobriety Date** is optional and needs the full date. |
 | Weekly Meetings | One row per meeting. See the example below. |
-| Announcements | Date, title and message. A post shows for 30 days, or until the **Show until** date. |
+| Announcements | Date, title and message. A post you type here shows right away, for 30 days or until the **Show until** date. |
+| Member Posts | Filled in by the app when a member sends an announcement. Set **Status** to Approved or Rejected. See [Approving announcements](#approving-announcements). |
 | Our Events | **Level** is Group, District, Area or Region. An event disappears after its date. |
 | Holiday Events | Optional. While it has upcoming rows, a Holiday Alkathons button shows on the home screen. **Time** is the text people read. **Start Time** and **End Time** are for the Add to calendar button. |
 | Minutes | Date, title and a link to the document. See the note below. |
@@ -136,6 +140,17 @@ Members may see a line from Google saying the app was made by a Google Apps Scri
 
 **Day to day.** Type in the sheets. Most changes show right away. Announcements, positions on the home screen and holiday events can take 5 minutes, and meeting times 15. To skip the wait, run **refreshAppNow** from Code.gs.
 
+### Approving announcements
+Anyone with the group code can send an announcement from the Announcements screen: a meeting cancellation, a meeting change, a new event or a general note. It shows their first name and last initial. Nobody sees it until you approve it.
+
+1. Open the **App Data** sheet and click the **Member Posts** tab.
+2. Read the post. In the **Status** column, choose **Approved** or **Rejected**. You can fix the wording first.
+3. An approved post shows within about 5 minutes. A cancellation is marked in red. A post with a date also appears on the calendar and drops off after that date. A post without one shows for 30 days.
+
+If ADMIN_EMAIL is filled in, that address gets an email the morning after a post arrives, and again every 3 days while anything is still Pending. To take down an approved post, change its Status to Rejected. Approving a cancellation does not remove the meeting itself. Add the date to **Skip dates** in Weekly Meetings for that.
+
+The app holds up to 20 waiting posts and accepts up to 10 an hour.
+
 ### Change the group code
 1. Open your project, click the gear (**Project Settings**), and scroll to **Script Properties**.
 2. Click **Edit script properties**, change the value next to **APP_CODE**, and save. Use at least 6 digits, up to 12.
@@ -144,6 +159,8 @@ Members may see a line from Google saying the app was made by a Google Apps Scri
 **Change a setting.** Edit Settings.gs, save, then click **Deploy**, **Manage deployments**, the pencil, set **Version** to **New version**, and click **Deploy**. Don't choose New deployment, because that makes a different link.
 
 **Get a newer version of the app.** Paste the new Code.gs, Setup.gs and Index.html over the old ones. Keep your own Settings.gs unless the update says otherwise. Then follow the same Manage deployments steps. Don't run setupApp again.
+
+**Adding the calendar and member announcements to an older copy.** Also paste the new appsscript.json. In Settings.gs, add the line `ADMIN_EMAIL: 'you@example.com',` under CONTRIBUTION_LINK. In Setup.gs, choose **startPostReminders**, click **Run** and allow the permission. Then publish a new version.
 
 **Each December.** Setup made tabs for two years in Service Commitments. When you need the next one, duplicate a tab, name it for the new year, and replace the names and election dates.
 
@@ -159,6 +176,7 @@ Members may see a line from Google saying the app was made by a Google Apps Scri
 | "Too many wrong codes were tried" | After 10 different wrong codes, the app locks for everyone for up to an hour. The same wrong code counts only once. Wait, then try again. If it keeps happening, change the code. |
 | "Sorry, unable to open the file at this time" | The phone or computer is probably signed in to several Google accounts. Try a private window. |
 | "Could not find the ... header" | A bold heading was changed or deleted in that sheet. Put it back. |
+| A member's announcement doesn't show | Its Status must say Approved. Then wait 5 minutes. |
 | A new entry doesn't show | Check that its date looks like 3/15/2027, then wait 15 minutes. |
 | A changed setting doesn't show | Publish a new version (see Change a setting). |
 

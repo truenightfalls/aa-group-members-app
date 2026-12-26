@@ -16,7 +16,7 @@
   html, body { margin: 0; height: 100%; }
   body {
     font-family: Nunito, 'Trebuchet MS', Helvetica, Arial, sans-serif;
-    color: var(--body); background: var(--page); font-size: 16px; line-height: 1.5;
+    color: var(--body); background: var(--page); font-size: 17px; line-height: 1.5;
     -webkit-text-size-adjust: 100%;
   }
   button, input { font-family: inherit; font-size: inherit; }
@@ -27,10 +27,10 @@
   .top { display: flex; align-items: center; gap: 12px; padding: 10px 16px; min-height: 64px; background: var(--card); border-bottom: 1px solid var(--line); flex-shrink: 0; }
   .top img { width: 40px; height: 40px; border-radius: 20px; }
   .brand { display: flex; flex-direction: column; line-height: 1.25; }
-  .brand b { font-family: 'Playfair Display', Georgia, serif; font-size: 18px; font-weight: 700; color: var(--ink); }
-  .brand small { font-size: 12px; color: var(--muted); }
+  .brand b { font-family: 'Playfair Display', Georgia, serif; font-size: 20px; font-weight: 700; color: var(--ink); }
+  .brand small { font-size: 14px; color: var(--muted); }
   .back { width: 44px; height: 44px; border: none; border-radius: 22px; background: var(--tint); display: flex; align-items: center; justify-content: center; padding: 0; cursor: pointer; flex-shrink: 0; }
-  .top h1 { margin: 0; font-family: 'Playfair Display', Georgia, serif; font-weight: 700; font-size: 22px; color: var(--ink); }
+  .top h1 { margin: 0; font-family: 'Playfair Display', Georgia, serif; font-weight: 700; font-size: 24px; color: var(--ink); }
   .stage { position: relative; flex: 1; min-height: 0; overflow: hidden; }
   .screen { position: absolute; inset: 0; display: flex; flex-direction: column; background: var(--page); }
   .screen.over { z-index: 2; box-shadow: 0 0 24px rgba(17,24,39,.22); }
@@ -38,39 +38,39 @@
   main { touch-action: pan-y; flex: 1; min-height: 0; overflow-y: auto; -webkit-overflow-scrolling: touch; }
   .content { padding: 16px 16px 28px; display: flex; flex-direction: column; gap: 14px; }
   .nav { display: flex; background: var(--card); border-top: 1px solid var(--line); flex-shrink: 0; padding: 6px 8px calc(10px + env(safe-area-inset-bottom)); }
-  .nav button { flex: 1; min-height: 52px; border: none; background: none; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 3px; font-size: 12px; font-weight: bold; color: var(--muted); cursor: pointer; }
+  .nav button { flex: 1; min-height: 52px; border: none; background: none; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 3px; font-size: 14px; font-weight: bold; color: var(--muted); cursor: pointer; }
   .nav button.on { color: var(--blue); }
   .banner { background: var(--teal); color: #fff; border-left: 6px solid var(--blue); border-radius: 14px; padding: 16px; display: flex; flex-direction: column; gap: 4px; }
-  .banner .eyebrow { font-size: 12px; font-weight: bold; letter-spacing: .08em; text-transform: uppercase; color: #FFCA66; }
-  .banner .big { font-size: 18px; font-weight: bold; }
-  .banner .sub { font-size: 14px; color: var(--tint); }
+  .banner .eyebrow { font-size: 14px; font-weight: bold; letter-spacing: .08em; text-transform: uppercase; color: #FFCA66; }
+  .banner .big { font-size: 20px; font-weight: bold; }
+  .banner .sub { font-size: 16px; color: var(--tint); }
   .grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; }
-  .tile { min-height: 104px; background: var(--card); border: 1px solid var(--line); border-radius: 14px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 8px; padding: 8px; color: var(--ink); font-size: 13px; font-weight: bold; text-align: center; cursor: pointer; }
+  .tile { min-height: 104px; background: var(--card); border: 1px solid var(--line); border-radius: 14px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 8px; padding: 8px; color: var(--ink); font-size: 15px; font-weight: bold; text-align: center; cursor: pointer; }
   .tile:hover, .tile:focus-visible { border-color: var(--teal); }
   .ico { width: 44px; height: 44px; border-radius: 12px; background: var(--tint); display: flex; align-items: center; justify-content: center; }
-  .label { font-size: 12px; font-weight: bold; letter-spacing: .08em; text-transform: uppercase; color: var(--teal); margin-top: 4px; }
-  .note { font-size: 13px; color: var(--muted); }
+  .label { font-size: 14px; font-weight: bold; letter-spacing: .08em; text-transform: uppercase; color: var(--teal); margin-top: 4px; }
+  .note { font-size: 15px; color: var(--muted); }
   .card { background: var(--card); border: 1px solid var(--line); border-radius: 14px; }
   .pad { padding: 14px; display: flex; flex-direction: column; gap: 6px; }
   .list { overflow: hidden; }
   .row { display: flex; justify-content: space-between; align-items: center; gap: 12px; padding: 12px 14px; border-bottom: 1px solid var(--line); min-height: 48px; }
   .row:last-child { border-bottom: none; }
   .row .main { display: flex; flex-direction: column; min-width: 0; }
-  .row .t { font-size: 15px; font-weight: bold; color: var(--ink); }
-  .row .s { font-size: 12px; color: var(--muted); }
-  .right { text-align: right; display: flex; flex-direction: column; align-items: flex-end; gap: 2px; font-size: 15px; color: var(--ink); }
-  .chip { display: inline-block; font-size: 12px; font-weight: bold; color: var(--teal); background: var(--tint); border: 1px solid var(--pill); border-radius: 999px; padding: 2px 10px; }
-  .open { font-size: 13px; font-weight: bold; color: #9A3412; background: #FFEDD5; border-radius: 999px; padding: 4px 10px; white-space: nowrap; }
-  .key { display: flex; align-items: center; gap: 4px; font-size: 12px; color: var(--teal); }
+  .row .t { font-size: 17px; font-weight: bold; color: var(--ink); }
+  .row .s { font-size: 14px; color: var(--muted); }
+  .right { text-align: right; display: flex; flex-direction: column; align-items: flex-end; gap: 2px; font-size: 17px; color: var(--ink); }
+  .chip { display: inline-block; font-size: 14px; font-weight: bold; color: var(--teal); background: var(--tint); border: 1px solid var(--pill); border-radius: 999px; padding: 2px 10px; }
+  .open { font-size: 15px; font-weight: bold; color: #9A3412; background: #FFEDD5; border-radius: 999px; padding: 4px 10px; white-space: nowrap; }
+  .key { display: flex; align-items: center; gap: 4px; font-size: 14px; color: var(--teal); }
   .money { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; }
   .money .card { padding: 12px; display: flex; flex-direction: column; gap: 2px; }
-  .money small { font-size: 12px; color: var(--muted); }
-  .money b { font-size: 18px; color: var(--ink); }
+  .money small { font-size: 14px; color: var(--muted); }
+  .money b { font-size: 20px; color: var(--ink); }
   .in { color: #15803D; font-weight: bold; white-space: nowrap; }
   .out { color: #B91C1C; font-weight: bold; white-space: nowrap; }
-  .btn2 { display: flex; align-items: center; justify-content: center; min-height: 44px; border: 2px solid var(--btn); border-radius: 999px; font-weight: 800; font-size: 16px; text-decoration: none; color: var(--link); background: var(--card); }
-  .search { display: flex; flex-direction: column; gap: 6px; font-size: 13px; font-weight: bold; color: var(--ink); }
-  .search input { height: 46px; border: 1px solid var(--pill); border-radius: 10px; padding: 0 12px; font-size: 16px; background: var(--card); }
+  .btn2 { display: flex; align-items: center; justify-content: center; min-height: 44px; border: 2px solid var(--btn); border-radius: 999px; font-weight: 800; font-size: 17px; text-decoration: none; color: var(--link); background: var(--card); }
+  .search { display: flex; flex-direction: column; gap: 6px; font-size: 15px; font-weight: bold; color: var(--ink); }
+  .search input { height: 46px; border: 1px solid var(--pill); border-radius: 10px; padding: 0 12px; font-size: 17px; background: var(--card); }
   .person { display: flex; align-items: center; gap: 10px; padding: 10px 14px; border-bottom: 1px solid var(--line); }
   .person:last-child { border-bottom: none; }
   .person .main { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 2px; }
@@ -79,29 +79,29 @@
   .round.soft { background: var(--tint); }
   .event { display: flex; gap: 12px; padding: 12px; }
   .badge { width: 54px; flex-shrink: 0; background: var(--tint); border-radius: 10px; display: flex; flex-direction: column; align-items: center; padding: 6px 0; align-self: flex-start; }
-  .badge small { font-size: 11px; font-weight: bold; color: var(--teal); }
-  .badge b { font-size: 20px; color: var(--ink); line-height: 1.2; }
-  .event .t { font-size: 15px; font-weight: bold; color: var(--teal); text-decoration: underline; }
-  .bul { margin: 0; padding-left: 18px; font-size: 14px; line-height: 1.55; }
+  .badge small { font-size: 14px; font-weight: bold; color: var(--teal); }
+  .badge b { font-size: 22px; color: var(--ink); line-height: 1.2; }
+  .event .t { font-size: 17px; font-weight: bold; color: var(--teal); text-decoration: underline; }
+  .bul { margin: 0; padding-left: 18px; font-size: 16px; line-height: 1.55; }
   .linkrow { text-decoration: none; color: var(--ink); }
   .linkrow:hover { background: var(--zebra); }
-  .pre { white-space: pre-line; font-size: 14px; }
+  .pre { white-space: pre-line; font-size: 16px; }
   .more { border: none; background: none; color: var(--teal); font-weight: bold; padding: 0; cursor: pointer; align-self: flex-start; min-height: 32px; }
-  .btnsolid { display: flex; align-items: center; justify-content: center; gap: 8px; min-height: 44px; padding: 0 16px; background: var(--btn); color: var(--yellow); border-radius: 999px; font-weight: 800; font-size: 16px; text-decoration: none; }
+  .btnsolid { display: flex; align-items: center; justify-content: center; gap: 8px; min-height: 44px; padding: 0 16px; background: var(--btn); color: var(--yellow); border-radius: 999px; font-weight: 800; font-size: 17px; text-decoration: none; }
   .btnsolid:hover { background: var(--btnhover); }
   .calmenu { position: relative; margin-top: 8px; align-self: flex-start; }
-  .calmenu summary { list-style: none; display: inline-flex; align-items: center; gap: 6px; cursor: pointer; font-size: 15px; font-weight: 800; color: #fff; background: var(--btn); border-radius: 999px; padding: 0 16px; min-height: 44px; }
+  .calmenu summary { list-style: none; display: inline-flex; align-items: center; gap: 6px; cursor: pointer; font-size: 17px; font-weight: 800; color: #fff; background: var(--btn); border-radius: 999px; padding: 0 16px; min-height: 44px; }
   .calmenu summary::-webkit-details-marker { display: none; }
   .calmenu summary:hover { background: var(--teal-dark); }
   .calopts { position: absolute; z-index: 5; top: 46px; left: 0; min-width: 200px; background: var(--card); border: 1px solid var(--line); border-radius: 8px; box-shadow: 0 6px 20px rgba(17,24,39,.15); overflow: hidden; }
-  .calopts a { display: block; padding: 11px 14px; font-size: 14px; color: var(--ink); text-decoration: none; }
+  .calopts a { display: block; padding: 11px 14px; font-size: 16px; color: var(--ink); text-decoration: none; }
   .calopts a:hover { background: var(--tint); }
   .grid2 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .bizbtn { display: flex; align-items: center; gap: 12px; width: 100%; padding: 14px; cursor: pointer; text-align: left; font: inherit; margin-top: 4px; }
   .bizbtn:hover { border-color: var(--teal); }
   .bizt { flex: 1; display: flex; flex-direction: column; }
-  .bizt b { font-size: 16px; color: var(--ink); }
-  .bizt small { font-size: 13px; color: var(--muted); }
+  .bizt b { font-size: 17px; color: var(--ink); }
+  .bizt small { font-size: 15px; color: var(--muted); }
   .sk { display: block; flex-shrink: 0; border-radius: 8px; background: linear-gradient(90deg, var(--line) 25%, var(--tint) 50%, var(--line) 75%); background-size: 200% 100%; animation: skel 1.4s linear infinite; }
   .sk.dot { border-radius: 50%; }
   .skcol { flex: 1; display: flex; flex-direction: column; gap: 8px; }
@@ -111,12 +111,12 @@
   .acts { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; margin-top: 8px; }
   .acts .calmenu { margin-top: 0; }
   .acts .calmenu summary { padding: 0 12px; }
-  .sharebtn { display: inline-flex; align-items: center; gap: 6px; min-height: 44px; padding: 0 12px; border: 2px solid var(--btn); border-radius: 999px; background: var(--card); color: var(--link); font-size: 15px; font-weight: 800; cursor: pointer; }
+  .sharebtn { display: inline-flex; align-items: center; gap: 6px; min-height: 44px; padding: 0 12px; border: 2px solid var(--btn); border-radius: 999px; background: var(--card); color: var(--link); font-size: 17px; font-weight: 800; cursor: pointer; }
   .loading { display: flex; justify-content: center; padding: 48px 0; }
   .spin { width: 32px; height: 32px; border: 3px solid var(--tint); border-top-color: var(--teal); border-radius: 50%; animation: s 0.8s linear infinite; }
   @keyframes s { to { transform: rotate(360deg); } }
-  .err { background: #FEF2F2; border: 1px solid #FECACA; color: #991B1B; border-radius: 12px; padding: 14px; font-size: 14px; }
-  .foot { font-size: 12px; color: var(--muted); text-align: center; }
+  .err { background: #FEF2F2; border: 1px solid #FECACA; color: #991B1B; border-radius: 12px; padding: 14px; font-size: 16px; }
+  .foot { font-size: 14px; color: var(--muted); text-align: center; }
   .tile.hasnews .ico { position: relative; animation: newsPulse 1.6s ease-in-out infinite; }
   .tile.hasnews .ico::after { content: ''; position: absolute; top: -3px; right: -3px; width: 10px; height: 10px; border-radius: 50%; background: #FF3B3B; border: 2px solid #fff; }
   @keyframes newsPulse { 0%, 100% { box-shadow: 0 0 0 0 rgba(36,132,198,0.6); } 50% { box-shadow: 0 0 0 9px rgba(36,132,198,0); } }
@@ -124,15 +124,15 @@
   .codein { font-size: 26px; letter-spacing: 0.3em; text-align: center; padding: 12px; border: 2px solid var(--teal); border-radius: 10px; font-family: inherit; width: 100%; box-sizing: border-box; }
   .tile.holitile { border: 2px solid #B91C1C; background: #FFF5F5; color: #991B1B; }
   .tile.holitile .ico { background: #B91C1C; font-size: 26px; }
-  .tile.holirow { width: 100%; min-height: 56px; flex-direction: row; justify-content: flex-start; gap: 12px; padding: 6px 12px; font-size: 15px; }
-  .tile.holirow .ico { width: 36px; height: 36px; font-size: 20px; }
+  .tile.holirow { width: 100%; min-height: 56px; flex-direction: row; justify-content: flex-start; gap: 12px; padding: 6px 12px; font-size: 17px; }
+  .tile.holirow .ico { width: 36px; height: 36px; font-size: 22px; }
   .upnext { overflow: hidden; flex-shrink: 0; }
   .upnext:not(:has(.uprow)), .slot:empty { display: none; }
   .uprow { display: flex; align-items: center; gap: 12px; width: 100%; margin-top: -1px; padding: 10px 14px; border: 0; border-top: 1px solid var(--line); background: none; font: inherit; text-align: left; color: var(--body); }
   button.uprow { cursor: pointer; }
   .uprow .ico { width: 36px; height: 36px; border-radius: 10px; flex-shrink: 0; }
   .uprow .bizt { min-width: 0; line-height: 1.35; }
-  .uprow .bizt b { font-size: 15px; }
+  .uprow .bizt b { font-size: 17px; }
   .uprow.biz { background: #FFF3D6; }
   .uprow.biz .ico { background: #FFCA66; }
   /* Home fills the window. fitHome() adds .snug, then .tight, only when it would not fit. */
@@ -141,7 +141,7 @@
   .home .homegrid .tile { aspect-ratio: 1; min-height: 0; }
   @media (min-width: 500px) { .home .homegrid .tile { aspect-ratio: auto; height: 124px; } }
   .home .tile.holirow { min-height: 56px; }
-  @media (max-width: 340px) { .content.home .homegrid .tile { font-size: 11px; padding: 4px 2px; } }
+  @media (max-width: 340px) { .content.home .homegrid .tile { font-size: 14px; padding: 4px 2px; } }
   @media (max-width: 300px) { .home .homegrid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
   .home.snug { padding: 12px 14px; gap: 10px; }
   .home.snug .uprow { padding: 7px 12px; }
@@ -158,57 +158,117 @@
   .home.tight .tile.holirow .ico { width: 32px; height: 32px; }
   .tile.holitile:hover, .tile.holitile:focus-visible { border-color: #166534; }
   .holihead { border-radius: 14px; padding: 16px; display: flex; flex-direction: column; gap: 4px; color: #fff; background: linear-gradient(135deg, #B91C1C 0%, #9F1239 55%, #166534 100%); }
-  .holihead .big { font-size: 18px; font-weight: bold; }
-  .holihead .sub { font-size: 14px; color: #FDE7E7; }
-  .holieye { font-size: 11px; font-weight: bold; letter-spacing: .08em; text-transform: uppercase; color: #FCD34D; }
+  .holihead .big { font-size: 20px; font-weight: bold; }
+  .holihead .sub { font-size: 16px; color: #FDE7E7; }
+  .holieye { font-size: 14px; font-weight: bold; letter-spacing: .08em; text-transform: uppercase; color: #FCD34D; }
   .holilabel { color: #B91C1C; }
   .holibadge { background: #FEE2E2; }
   .holibadge small { color: #B91C1C; }
   .holinear { border: 2px solid #CA8A04; background: #FFFBEB; }
-  .holistar { align-self: flex-start; font-size: 12px; font-weight: bold; color: #92400E; background: #FDE68A; border-radius: 999px; padding: 2px 10px; }
+  .holistar { align-self: flex-start; font-size: 14px; font-weight: bold; color: #92400E; background: #FDE68A; border-radius: 999px; padding: 2px 10px; }
   .lvlcard { border-left-width: 6px; }
-  .lvl { align-self: flex-start; font-size: 11px; font-weight: bold; letter-spacing: .04em; text-transform: uppercase; border: 1px solid; border-radius: 999px; padding: 1px 9px; }
+  .lvl { align-self: flex-start; font-size: 14px; font-weight: bold; letter-spacing: .04em; text-transform: uppercase; border: 1px solid; border-radius: 999px; padding: 1px 9px; }
   .evhead { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
   .evhead .label { margin-top: 0; }
-  .farbtn { display: inline-flex; align-items: center; gap: 4px; min-height: 44px; padding: 0 12px 0 14px; border: 1px solid var(--pill); border-radius: 999px; background: var(--tint); color: var(--link); font-size: 14px; font-weight: 800; cursor: pointer; }
-  .hsteps { background: var(--tint); border: 1px solid var(--pill); border-radius: 12px; padding: 12px 14px; display: flex; flex-direction: column; gap: 6px; font-size: 14px; color: var(--ink); }
-  .hsteps .hh { color: var(--teal); font-size: 12px; font-weight: bold; letter-spacing: .08em; text-transform: uppercase; }
+  .farbtn { display: inline-flex; align-items: center; gap: 4px; min-height: 44px; padding: 0 12px 0 14px; border: 1px solid var(--pill); border-radius: 999px; background: var(--tint); color: var(--link); font-size: 16px; font-weight: 800; cursor: pointer; }
+  .hsteps { background: var(--tint); border: 1px solid var(--pill); border-radius: 12px; padding: 12px 14px; display: flex; flex-direction: column; gap: 6px; font-size: 16px; color: var(--ink); }
+  .hsteps .hh { color: var(--teal); font-size: 14px; font-weight: bold; letter-spacing: .08em; text-transform: uppercase; }
 
   .top img { background: #fff; }
   .search input, .codein { background: var(--card); color: var(--ink); }
   .calbar { display: flex; align-items: center; gap: 8px; }
-  .calbar b { flex: 1; text-align: center; font-family: 'Playfair Display', Georgia, serif; font-size: 20px; color: var(--ink); }
+  .calbar b { flex: 1; text-align: center; font-family: 'Playfair Display', Georgia, serif; font-size: 22px; color: var(--ink); }
   .calbar .back:disabled { opacity: .35; cursor: default; }
   .caltoday { padding: 0 14px; }
-  @media (max-width: 360px) { .calbar { gap: 4px; } .calbar b { font-size: 16px; white-space: nowrap; } .caltoday { padding: 0 8px; } }
+  @media (max-width: 360px) { .calbar { gap: 4px; } .calbar b { font-size: 17px; white-space: nowrap; } .caltoday { padding: 0 8px; } }
   .calgrid { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 2px; padding: 8px; flex-shrink: 0; }
-  .calw { text-align: center; font-size: 12px; font-weight: bold; color: var(--muted); }
-  .cald { min-height: 46px; padding: 4px 0; border: 2px solid transparent; border-radius: 10px; background: none; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 3px; color: var(--ink); font-size: 15px; cursor: pointer; }
+  .calw { text-align: center; font-size: 14px; font-weight: bold; color: var(--muted); }
+  .cald { min-height: 46px; padding: 4px 0; border: 2px solid transparent; border-radius: 10px; background: none; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 3px; color: var(--ink); font-size: 17px; cursor: pointer; }
   .cald.today { border-color: var(--teal); font-weight: 800; }
   .cald.sel { background: var(--tint); }
   .dots { display: flex; gap: 3px; height: 6px; }
   .dots i, .legend i { width: 6px; height: 6px; border-radius: 3px; display: inline-block; }
-  .legend { display: flex; flex-wrap: wrap; gap: 4px 14px; font-size: 12px; color: var(--muted); }
+  .legend { display: flex; flex-wrap: wrap; gap: 4px 14px; font-size: 14px; color: var(--muted); }
   .legend span { display: flex; align-items: center; gap: 5px; }
   .calitem { display: flex; gap: 12px; padding: 10px 14px; border-bottom: 1px solid var(--line); }
   .calitem:last-child { border-bottom: none; }
   .calitem.alert, .post.alert, .uprow.alert { background: #FEF2F2; }
   .caldate { width: 36px; flex-shrink: 0; display: flex; flex-direction: column; align-items: center; line-height: 1.2; }
-  .caldate small { font-size: 11px; color: var(--muted); }
-  .caldate b { font-size: 19px; color: var(--ink); }
+  .caldate small { font-size: 14px; color: var(--muted); }
+  .caldate b { font-size: 21px; color: var(--ink); }
   .calitem .main { display: flex; flex-direction: column; gap: 3px; min-width: 0; }
-  .calitem .t { font-size: 15px; font-weight: bold; color: var(--ink); }
+  .calitem .t { font-size: 17px; font-weight: bold; color: var(--ink); }
   .calitem a.t { color: var(--teal); }
-  .calitem .s { font-size: 12px; color: var(--muted); }
+  .calitem .s { font-size: 14px; color: var(--muted); }
   .post.alert { border: 2px solid #B91C1C; }
   .uprow.alert .ico { background: #B91C1C; }
   .catline { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 6px; }
   .postform { gap: 12px; }
-  .postform label { display: flex; flex-direction: column; gap: 4px; font-size: 13px; font-weight: bold; color: var(--ink); }
+  .postform label { display: flex; flex-direction: column; gap: 4px; font-size: 15px; font-weight: bold; color: var(--ink); }
   .postform small { font-weight: normal; color: var(--muted); }
-  .postform input, .postform select, .postform textarea { width: 100%; min-width: 0; min-height: 46px; border: 1px solid var(--pill); border-radius: 10px; padding: 8px 12px; font: inherit; font-weight: normal; font-size: 16px; background: var(--card); color: var(--ink); }
+  .postform input, .postform select, .postform textarea { width: 100%; min-width: 0; min-height: 46px; border: 1px solid var(--pill); border-radius: 10px; padding: 8px 12px; font: inherit; font-weight: normal; font-size: 17px; background: var(--card); color: var(--ink); }
   .namerow { display: grid; grid-template-columns: minmax(0, 2fr) minmax(0, 1fr); gap: 10px; }
   html[data-theme="dark"] .calitem.alert, html[data-theme="dark"] .post.alert, html[data-theme="dark"] .uprow.alert { background: #3B1219; }
+
+  /* ---- Lighter layout (Dec 2026): 16px+ main text, 48px touch targets, few outlines, one strong button per screen ---- */
+  .back,.round,.theme{width:48px;height:48px;border-radius:24px}
+  .btn2,.btnsolid,.calmenu summary,.sharebtn,.farbtn{min-height:48px}
+  .search input,.postform input,.postform select{height:50px}
+  .calopts a{padding:13px 14px}
+  .calopts{top:50px}
+  .brand small{line-height:1.3}
+  .tile{font-size:15px;line-height:1.25}
+  .homegrid .tile{font-size:14px;padding-left:2px;padding-right:2px}
+  .home.snug .homegrid .tile,.home.tight .homegrid .tile{padding-left:2px;padding-right:2px}
+  .uprow .bizt b{font-size:17px}.uprow .bizt small{font-size:15px}
+  .badge{width:60px}.caldate{width:42px}
+  .nav button{font-size:14px;min-height:56px}
+  .homegrid{gap:8px}
+  .home.tight .tile.holirow{min-height:48px}
+  @media (max-width:370px){.content.home .homegrid .tile{font-size:13px}.money{gap:8px}.money .card{padding:10px}.money b{font-size:18px}}
+  @media (max-width:340px){.money{grid-template-columns:1fr}.content.home .homegrid .tile{font-size:12px;padding:4px 0;letter-spacing:-.01em}.calbar b{font-size:18px}}
+  @media (max-width:350px){.event{flex-direction:column}.badge{flex-direction:row;gap:6px;width:auto;padding:4px 12px;align-items:center}}
+  :root { --page: #FFFFFF; --soft: #F4F6F8; }
+  html[data-theme="dark"] { --soft: #1B2733; }
+  .content{gap:16px}
+  .top{border-bottom:0}
+  .label{text-transform:none;letter-spacing:0;font-size:18px;color:var(--ink);margin-top:8px}
+  .card{border-color:transparent}
+  .card.list,.card.calgrid{border:0;border-radius:0;margin:0 -16px;background:none}
+  .row,.person,.calitem{padding:14px 16px}
+  .person{gap:8px}
+  .home .upnext{background:var(--soft);border:0}
+  .uprow{border-top-color:var(--page);border-top-width:2px}
+  .uprow .ico,.home .homegrid .ico,.grid .ico{background:none}
+  .uprow.biz .ico{background:#FFCA66}
+  .tile{border-color:transparent;background:var(--tint)}
+  .tile .ico svg{width:32px;height:32px}
+  .home.tight .homegrid .ico svg{width:26px;height:26px}
+  .tile.holitile{border:0;background:#FEF2F2}
+  .lvl{text-transform:none;letter-spacing:0;border:0;padding:0;background:none!important;font-size:15px}
+  .chip{border:0;background:none;padding:0;font-size:15px!important}
+  .event.lvlcard{border:0;border-bottom:1px solid var(--line);border-radius:0;padding:4px 0 20px;gap:14px;background:none}
+  .event .t{text-decoration:none!important;color:var(--ink);font-size:19px;line-height:1.3}
+  .post{border:0;background:var(--soft);padding:16px}.post.alert{border:0}
+  .acts{gap:10px}
+  .calmenu summary,.sharebtn,.farbtn,.btn2,.btnsoft{background:var(--tint);color:var(--teal);border:0}
+  .calmenu summary:hover{background:var(--pill)}
+  .calmenu summary svg,.btnsoft svg{color:var(--teal)!important}
+  .search input{border-color:#7B8794}
+  .round.solid{background:var(--tint)}.round.solid svg{color:var(--teal)!important}
+  .label+.card.list,.evhead+.card.list{margin-top:-10px}
+  .money{grid-template-columns:1fr;gap:0}.money .card{flex-direction:row;justify-content:space-between;align-items:center;border-radius:0;border-bottom:1px solid var(--line);padding:12px 0}.money small{font-size:16px}
+  .key{font-size:15px}
+  .card.pad:not(.post){border:0;border-bottom:1px solid var(--line);border-radius:0;background:none;padding:4px 0 18px}
+  .card.pad.postform,.card.pad:only-child{border-bottom:0}
+  .chip+.chip{margin-left:10px}
+  .right span{white-space:nowrap}
+  .cald{min-height:48px}
+  .postform small{font-size:14px}
+  .postform input,.postform select,.postform textarea{border-color:#7B8794}
+  .banner .eyebrow,.holieye,.hsteps .hh{text-transform:none;letter-spacing:0;font-size:15px}
+  .hsteps{border:0}
+  @media (max-width:340px){.calbar b{font-size:16px}.calbar .back{width:44px}.caltoday{padding:0 6px}}
 </style>
 </head>
 <body>
@@ -324,9 +384,9 @@ function renderCode(msg) {
   content.className = 'content';
   setTop('home');
   content.innerHTML = '<div class="card pad" style="display:flex;flex-direction:column;gap:12px">' +
-    '<b style="font-size:20px;color:var(--ink)">Enter the group code</b>' +
+    '<b style="font-size:22px;color:var(--ink)">Enter the group code</b>' +
     '<span class="note">Ask for the code at the meeting. It changes from time to time.</span>' +
-    (OPT.demoCode ? '<span class="chip" style="align-self:flex-start;font-size:13px">Demo code: ' + esc(OPT.demoCode) + '</span>' : '') +
+    (OPT.demoCode ? '<span class="chip" style="align-self:flex-start;font-size:15px">Demo code: ' + esc(OPT.demoCode) + '</span>' : '') +
     '<form id="codeform" style="display:flex;flex-direction:column;gap:12px">' +
     '<label for="codein" class="note" style="font-weight:bold">Group code</label>' +
     '<input id="codein" class="codein" type="text" inputmode="numeric" autocomplete="off" maxlength="12">' +
@@ -357,7 +417,7 @@ function tryCode(v) {
 function setTop(screen) {
   var top = document.getElementById('top');
   if (screen === 'home') {
-    top.innerHTML = '<img src="' + esc(LOGO) + '" alt="' + esc(SHORT_NAME) + ' logo"><div class="brand"><b>' + esc(SHORT_NAME) + ' Members</b><small>' + esc(GROUP_NAME) + (OPT.demoCode ? ' · Demo, all data is made up' : '') + '</small></div>';
+    top.innerHTML = '<img src="' + esc(LOGO) + '" alt="' + esc(SHORT_NAME) + ' logo"><div class="brand"><b>' + esc(SHORT_NAME) + ' Members</b><small>' + esc(GROUP_NAME) + (OPT.demoCode ? ' · Demo, made-up data' : '') + '</small></div>';
   } else {
     top.innerHTML = (stack.length > 1 ? '<button type="button" class="back" data-back aria-label="Back">' + svg('back', '#2484C6', 20, 2.5) + '</button>' : '') + '<h1>' + esc(SCREENS[screen].title) + '</h1>';
   }
@@ -738,7 +798,7 @@ function renderPost() {
       if (my !== requestId) return;
       if (r && r.needCode) { saveCode(''); clearCache(); return renderCode(r.error); }
       if (!r || !r.ok) return fail(r && r.error);
-      content.innerHTML = '<div class="card pad" role="status"><b style="font-size:20px;color:var(--ink)">Sent for approval</b><span>' +
+      content.innerHTML = '<div class="card pad" role="status"><b style="font-size:22px;color:var(--ink)">Sent for approval</b><span>' +
         (r.demo ? 'This is the demo, so nothing was saved.' : 'Thank you. It will show here once it is approved.') + '</span></div>' +
         '<button type="button" class="btn2" data-back>Back to announcements</button>';
     }).api('postAnnouncement', CODE, data);
@@ -798,7 +858,7 @@ function applyMeeting(m) {
   if (next && biz && next.date === biz.date) {   // same night: one line covers both
     out = upRow('business', next.date + ' \u00B7 ' + next.time, (next.type || 'Regular meeting') + ', then ' + meeting.toLowerCase(), { biz: true, go: 'calendar' });
   } else {
-    var nextRow = next ? upRow('events', next.date + ' \u00B7 ' + next.time, 'Next meeting' + (next.type ? ' \u00B7 ' + next.type : ''), { go: 'calendar' }) : '';
+    var nextRow = next ? upRow('events', next.date + ' \u00B7 ' + next.time, next.type ? 'Next: ' + next.type : 'Next meeting', { go: 'calendar' }) : '';
     var bizRow = biz ? upRow('business', meeting + ' ' + biz.date, biz.time, { biz: true, go: 'calendar' }) : '';
     out = next && biz && biz.ms < next.ms ? bizRow + nextRow : nextRow + bizRow;
   }
@@ -819,7 +879,7 @@ function applyHome(d) {
     var electionSoon = d.nextElectionMs && d.nextElectionMs - Date.now() <= ELECTION_NOTICE_DAYS * 86400000;
     if (electionSoon && !bizElection) out += upRow('practices', 'Elections: ' + d.nextElection, 'See Service Positions for open seats');
     var n = d.latestNews;
-    if (n) out += upRow('news', n['Subject'], n['Alert'] ? 'Meeting cancellation \u00B7 ' + n['About'] : 'Latest announcement \u00B7 ' + n['Date'], { go: 'news', alert: n['Alert'] });
+    if (n) out += upRow('news', n['Subject'], n['Alert'] ? 'Meeting cancellation \u00B7 ' + n['About'] : 'Announced ' + String(n['Date']).replace(/, \d{4}$/, ''), { go: 'news', alert: n['Alert'] });
     b.innerHTML = out;
     fitHome();
 }
@@ -839,14 +899,14 @@ function renderHoliday(d) {
         (e.near ? '<span class="holistar">★ Closest to us</span>' : '') +
         (e.flyer ? '<a class="t" href="' + esc(e.flyer) + '" target="_blank" rel="noopener">' + esc(e.title) + '</a>' : '<span class="t" style="text-decoration:none">' + esc(e.title) + '</span>') +
         '<span class="note">' + esc([e.loc, e.time].filter(Boolean).join(' · ')) + '</span>' +
-        (e.det ? '<span style="font-size:14px">' + esc(e.det) + '</span>' : '') +
-        (e.flyer ? '<a href="' + esc(e.flyer) + '" target="_blank" rel="noopener" style="font-size:13px;font-weight:bold">View flyer' + (/\.pdf($|\?)/i.test(e.flyer) ? ' (PDF)' : '') + ' →</a>' : '') +
-        (e.mail ? '<a href="mailto:' + esc(e.mail) + '" style="font-size:13px;font-weight:bold">Email ' + esc(e.mail) + ' →</a>' : '') +
+        (e.det ? '<span style="font-size:16px">' + esc(e.det) + '</span>' : '') +
+        (e.flyer ? '<a href="' + esc(e.flyer) + '" target="_blank" rel="noopener" style="font-size:15px;font-weight:bold">View flyer' + (/\.pdf($|\?)/i.test(e.flyer) ? ' (PDF)' : '') + ' →</a>' : '') +
+        (e.mail ? '<a href="mailto:' + esc(e.mail) + '" style="font-size:15px;font-weight:bold">Email ' + esc(e.mail) + ' →</a>' : '') +
         (e.cal ? eventButtons(e.cal, calendarButtons(e.cal, 0, APP_URL + '?hics=' + e.row)) : '') +
         '</div></div>';
     });
   });
-  if (OPT.intergroupPhone) html += '<div class="card pad"><span style="font-size:15px;color:var(--ink)">Need to talk? Call ' + esc(OPT.intergroupName || 'Intergroup') + ': <a href="tel:' + esc(dial(OPT.intergroupPhone)) + '"><b>' + esc(OPT.intergroupPhone) + '</b></a></span></div>';
+  if (OPT.intergroupPhone) html += '<div class="card pad"><span style="font-size:17px;color:var(--ink)">Need to talk? Call ' + esc(OPT.intergroupName || 'Intergroup') + ': <a href="tel:' + esc(dial(OPT.intergroupPhone)) + '"><b>' + esc(OPT.intergroupPhone) + '</b></a></span></div>';
   html +=
     '<div class="note" style="text-align:center">If you go, bring a friend or a newcomer along. Happy holidays, everyone.</div>';
   content.innerHTML = html;
@@ -901,7 +961,7 @@ function positionRows(list) {
   }).join('') + '</div>';
 }
 function renderPositions(d) {
-  var html = '<div class="note">' + esc(d.quarterLabel) + (d.nextElection ? '. Next election: ' + esc(d.nextElection) + '.' : '') + '</div>';
+  var html = '<div class="note">' + esc(d.quarterLabel) + (d.nextElection ? '<br>Next election: ' + esc(d.nextElection) + '.' : '') + '</div>';
   if (d.yearly.length) html += '<div class="label">Yearly positions</div>' + positionRows(d.yearly);
   if (d.quarterly.length) html += '<div class="label">This quarter</div>' + positionRows(d.quarterly);
   if (d.other.length) html += '<div class="label">Committee liaisons</div>' + positionRows(d.other);
@@ -925,12 +985,12 @@ function drawPeople(q) {
   var el = document.getElementById('plist');
   if (!list.length) { el.innerHTML = '<div class="row"><span class="note">' + (q ? 'No one matches "' + esc(q) + '".' : 'No one is on the list yet.') + '</span></div>'; return; }
   el.innerHTML = list.map(function (p) {
-    return '<div class="person"><div class="main"><span style="font-size:15px;font-weight:bold;color:var(--ink)">' + esc(p.name) +
-      (p.pronouns ? ' <span style="font-weight:normal;font-size:12px;color:var(--muted)">' + esc(p.pronouns) + '</span>' : '') + '</span>' +
-      '<span style="font-size:14px">' + esc(p.phone) + '</span>' +
+    return '<div class="person"><div class="main"><span style="font-size:17px;font-weight:bold;color:var(--ink)">' + esc(p.name) +
+      (p.pronouns ? ' <span style="font-weight:normal;font-size:14px;color:var(--muted)">' + esc(p.pronouns) + '</span>' : '') + '</span>' +
+      '<span style="font-size:16px">' + esc(p.phone) + '</span>' +
       (p.note ? '<span class="note">' + esc(p.note) + '</span>' : '') +
       (p.sobriety ? '<span class="note">Sobriety date: ' + esc(p.sobriety) + '</span>' : '') +
-      (p.canSponsor ? '<span><span class="chip" style="font-size:11px">Available to sponsor</span></span>' : '') + '</div>' +
+      (p.canSponsor ? '<span><span class="chip" style="font-size:14px">Available to sponsor</span></span>' : '') + '</div>' +
       (p.dial ? '<a class="round solid" href="tel:' + esc(p.dial) + '" aria-label="Call ' + esc(p.name) + '">' + svg('phone', '#FFFFFF', 20) + '</a>' +
         '<a class="round soft" href="sms:' + esc(p.dial) + '" aria-label="Text ' + esc(p.name) + '">' + svg('sms', '#2484C6', 20) + '</a>' : '') +
       '</div>';
@@ -943,7 +1003,7 @@ var LEVELS = {
   'District Events': { name: 'District', color: '#7747FF', tint: '#EFEAFF' },
   'Area Events': { name: 'Area', color: '#C2410C', tint: '#FFEDD5' },
   'Northern New Jersey Events': { name: 'Northern NJ', color: '#C2410C', tint: '#FFEDD5' },
-  'Northeast Region Events': { name: 'Northeast Region', color: '#1A8FE3', tint: '#E3F1FC' }
+  'Northeast Region Events': { name: 'Northeast Region', color: '#1470B8', tint: '#E3F1FC' }
 };
 var LEVEL_OTHER = { name: 'Regional', color: '#6B7280', tint: '#F3F4F6' };
 function eventLevel(e) { return LEVELS[e['Level'] || e['Section']] || LEVEL_OTHER; }
@@ -980,9 +1040,9 @@ function eventCard(x) {
     '<div class="main" style="display:flex;flex-direction:column;gap:3px;min-width:0">' +
     '<span class="lvl" style="color:' + l.color + ';background:' + l.tint + ';border-color:' + l.color + '">' + esc(l.name) + '</span>' +
     (e['Flyer'] ? '<a class="t" href="' + esc(e['Flyer']) + '" target="_blank" rel="noopener">' + esc(e['Title']) + '</a>' : '<span class="t" style="text-decoration:none">' + esc(e['Title']) + '</span>') +
-    '<span class="note">' + esc([e['Location'], e['Date']].filter(Boolean).join(' · ')) + '</span>' +
-    (e['Details'] ? '<span style="font-size:14px">' + esc(e['Details']) + '</span>' : '') +
-    (e['Flyer'] ? '<a href="' + esc(e['Flyer']) + '" target="_blank" rel="noopener" style="font-size:13px;font-weight:bold">View flyer →</a>' : '') +
+    '<span>' + esc(e['Date']) + '</span><span class="note">' + esc(e['Location']) + '</span>' +
+    (e['Details'] ? '<span style="font-size:16px">' + esc(e['Details']) + '</span>' : '') +
+    (e['Flyer'] ? '<a href="' + esc(e['Flyer']) + '" target="_blank" rel="noopener" style="font-size:15px;font-weight:bold">View flyer →</a>' : '') +
     eventButtons(e, calendarButtons(e, i)) +
     '</div></div>';
 }
@@ -1037,7 +1097,7 @@ function calLinks(e, i, icsUrl) {
   ];
 }
 function calendarButtons(e, i, icsUrl) {
-  if (!e['Start']) return '<span class="note" style="font-size:12px">Date isn’t specific enough to add to a calendar. See the flyer.</span>';
+  if (!e['Start']) return '<span class="note" style="font-size:14px">Date isn’t specific enough to add to a calendar. See the flyer.</span>';
   return '<details class="calmenu"><summary>' + svg('events', '#FFFFFF', 16) + ' Add to calendar</summary><div class="calopts">' +
     calLinks(e, i, icsUrl).map(function (l) {
       return '<a href="' + esc(l[1]) + '" target="_blank" rel="noopener">' + esc(l[0]) + '</a>';
@@ -1077,9 +1137,9 @@ function renderNews(d) {
     html += '<div class="card pad post' + (n['Alert'] ? ' alert' : '') + '">' +
       (n['Category'] ? '<div class="catline"><span class="lvl" style="color:' + (n['Alert'] ? '#B91C1C' : 'var(--teal)') + ';border-color:currentColor">' + esc(n['Category']) + '</span><span class="note">' + esc(n['Date']) + '</span></div>'
         : '<span class="note">' + esc(n['Date']) + '</span>') +
-      '<span style="font-size:17px;font-weight:bold;color:var(--ink)">' + esc(n['Subject']) + '</span>' +
-      (n['About'] ? '<span style="font-weight:bold;font-size:14px;color:' + (n['Alert'] ? '#B91C1C' : 'var(--ink)') + '">' + esc(n['About']) + '</span>' : '') +
-      '<span class="pre" style="font-size:15px">' + esc(n['Body']) + '</span>' +
+      '<span style="font-size:19px;font-weight:bold;color:var(--ink)">' + esc(n['Subject']) + '</span>' +
+      (n['About'] ? '<span style="font-weight:bold;font-size:16px;color:' + (n['Alert'] ? '#B91C1C' : 'var(--ink)') + '">' + esc(n['About']) + '</span>' : '') +
+      '<span class="pre" style="font-size:17px">' + esc(n['Body']) + '</span>' +
       (n['By'] ? '<span class="note">From ' + esc(n['By']) + '</span>' : '') +
       (n['Link'] ? '<a class="btn2" style="margin-top:6px" href="' + esc(n['Link']) + '" target="_blank" rel="noopener">More details</a>' : '') +
       '</div>';
@@ -1087,19 +1147,24 @@ function renderNews(d) {
   content.innerHTML = html;
 }
 
+// Opens the group's own sheet. The link is empty unless SHOW_SHEET_LINKS is on in Settings.gs.
+function fullButton(link, text) {
+  return link ? '<a class="btn2" href="' + esc(link) + '" target="_blank" rel="noopener">' + esc(text) + '</a>' : '';
+}
+
 // ---------- Treasury ----------
 function renderTreasury(d) {
   var t = d.totals || {};
-  var html = '<div class="banner"><span style="font-size:13px;color:#FFCA66">Currently available</span>' +
+  var html = '<div class="banner"><span style="font-size:15px;color:#FFCA66">Currently available</span>' +
     '<span style="font-size:40px;font-weight:bold;line-height:1.15">' + esc(t.available || '—') + '</span>' +
-    '<span style="font-size:12px;color:#FFCA66">From the Checkbook Register' + (d.latestDate ? ', latest entry ' + esc(d.latestDate) : '') + '</span></div>' +
+    '<span style="font-size:14px;color:#FFCA66">From the Checkbook Register' + (d.latestDate ? ', latest entry ' + esc(d.latestDate) : '') + '</span></div>' +
     '<div class="money">' +
     '<div class="card"><small>Total funds</small><b>' + esc(t.total || '—') + '</b></div>' +
     '<div class="card"><small>Prudent reserve</small><b>' + esc(t.reserve || '—') + '</b></div>' +
     (t.anniversary ? '<div class="card"><small>Anniversary</small><b>' + esc(t.anniversary) + '</b></div>' : '') + '</div>' +
     '<div class="label">Recent activity</div><div class="card list">';
   (d.recent || []).forEach(function (r) {
-    html += '<div class="row"><div class="main"><span style="font-size:14px;color:var(--ink)">' + esc(r.what) + '</span><span class="s">' +
+    html += '<div class="row"><div class="main"><span style="font-size:16px;color:var(--ink)">' + esc(r.what) + '</span><span class="s">' +
       esc(r.date) + (r.how ? ' · ' + esc(r.how) : '') + '</span></div><span class="' + (r.isOut ? 'out' : 'in') + '">' + esc(r.amount) + '</span></div>';
   });
   html += '</div>' + fullButton(d.link, 'Open full register');
@@ -1117,7 +1182,7 @@ function renderMinutes(d) {
       html += '<div class="label">' + esc(m['Year']) + '</div><div class="card list">';
       last = m['Year'];
     }
-    html += '<a class="row linkrow" href="' + esc(m['Url']) + '" target="_blank" rel="noopener"><span style="font-size:15px">' + esc(m['Title']) + '</span>' + svg('chev', '#2484C6', 18, 2.5) + '</a>';
+    html += '<a class="row linkrow" href="' + esc(m['Url']) + '" target="_blank" rel="noopener"><span style="font-size:17px">' + esc(m['Title']) + '</span>' + svg('chev', '#2484C6', 18, 2.5) + '</a>';
   });
   if (last) html += '</div>';
   content.innerHTML = html;
@@ -1126,7 +1191,7 @@ function renderMinutes(d) {
 // ---------- Position guide ----------
 function renderGuide(d) {
   content.innerHTML = (d.positions || []).map(function (p) {
-    return '<div class="card pad"><span style="font-size:17px;font-weight:bold;color:var(--ink)">' + esc(p.role) + '</span>' +
+    return '<div class="card pad"><span style="font-size:19px;font-weight:bold;color:var(--ink)">' + esc(p.role) + '</span>' +
       '<div style="display:flex;gap:6px;flex-wrap:wrap">' +
       (p.term ? '<span class="chip">Term: ' + esc(p.term) + '</span>' : '') +
       (p.sobriety ? '<span class="chip">Sobriety: ' + esc(p.sobriety) + '</span>' : '') + '</div>' +
@@ -1149,9 +1214,9 @@ function drawMotions(q) {
   var list = q ? motions.filter(function (m) { return (m.n + ' ' + m.text + ' ' + m.date).toLowerCase().indexOf(q) >= 0; }) : motions;
   document.getElementById('mlist').innerHTML = list.length ? list.map(function (m) {
     var passed = /pass/i.test(m.outcome);
-    return '<div class="card pad"><div style="display:flex;justify-content:space-between;gap:8px"><span style="font-size:12px;font-weight:bold;color:var(--teal)">Motion ' + esc(m.n) +
-      '</span><span class="note" style="font-size:12px">' + esc(m.date) + '</span></div><span style="font-size:15px;color:var(--ink)">' + esc(m.text) + '</span>' +
-      (m.outcome ? '<span style="align-self:flex-start;font-size:12px;font-weight:bold;border-radius:999px;padding:3px 10px;' +
+    return '<div class="card pad"><div style="display:flex;justify-content:space-between;gap:8px"><span style="font-size:14px;font-weight:bold;color:var(--teal)">Motion ' + esc(m.n) +
+      '</span><span class="note" style="font-size:14px">' + esc(m.date) + '</span></div><span style="font-size:17px;color:var(--ink)">' + esc(m.text) + '</span>' +
+      (m.outcome ? '<span style="align-self:flex-start;font-size:14px;font-weight:bold;border-radius:999px;padding:3px 10px;' +
         (passed ? 'color:#15803D;background:#DCFCE7' : 'color:#991B1B;background:#FEE2E2') + '">' + esc(m.outcome) + '</span>' : '') + '</div>';
   }).join('') : '<div class="card pad">' + (q ? 'No motions match "' + esc(q) + '".' : 'Nothing here yet.') + '</div>';
 }
@@ -1166,7 +1231,7 @@ function renderBusiness() {
 // The link comes from CONTRIBUTION_LINK in Settings.gs.
 // For Venmo use a venmo.com/u/NAME link: phones open those in the Venmo app.
 function renderSeventh(d) {
-  content.innerHTML = '<div class="card pad" style="gap:12px"><b style="font-size:20px;line-height:1.3;color:var(--ink)">Our group is self-supporting</b>' +
+  content.innerHTML = '<div class="card pad" style="gap:12px"><b style="font-size:22px;line-height:1.3;color:var(--ink)">Our group is self-supporting</b>' +
     '<span>Contributions from members cover our rent, coffee and literature. Give what you can. If you can\'t right now, keep coming back.</span>' +
     '<a class="btnsolid" href="' + esc(d.link) + '" target="_blank" rel="noopener">Contribute online</a>' +
     (OPT.demoCode ? '<span class="note">In a real app this opens the group\'s own payment link. The demo only opens Venmo\'s front page.</span>' : '') + '</div>' +
@@ -1186,7 +1251,7 @@ function renderCelebrants(d) {
       return '<div class="row"><div style="display:flex;align-items:center;gap:12px;min-width:0">' +
         '<div class="badge" style="width:54px;align-self:center"><b>' + esc(c.years) + '</b><small>' + (c.years === 1 ? 'YEAR' : 'YEARS') + '</small></div>' +
         '<div class="main"><span class="t">' + esc(c.name) +
-        (c.pronouns ? ' <span style="font-weight:normal;font-size:12px;color:var(--muted)">' + esc(c.pronouns) + '</span>' : '') +
+        (c.pronouns ? ' <span style="font-weight:normal;font-size:14px;color:var(--muted)">' + esc(c.pronouns) + '</span>' : '') +
         '</span><span class="s">' + esc(c.dateLabel) + '</span></div></div></div>';
     }).join('') + '</div>';
   }
@@ -1198,8 +1263,8 @@ function renderCelebrants(d) {
 function renderPractices(d) {
   var html = '';
   (d.items || []).forEach(function (p) {
-    html += '<div class="card pad"><div style="display:flex;justify-content:space-between;gap:8px"><span style="font-size:12px;font-weight:bold;color:var(--teal)">Motion ' + esc(p.n) +
-      ' &middot; ' + esc(p.type) + '</span><span class="note" style="font-size:12px">' + esc(p.date) + '</span></div><span style="font-size:15px;color:var(--ink)">' + esc(p.text) + '</span>' +
+    html += '<div class="card pad"><div style="display:flex;justify-content:space-between;gap:8px"><span style="font-size:14px;font-weight:bold;color:var(--teal)">Motion ' + esc(p.n) +
+      ' &middot; ' + esc(p.type) + '</span><span class="note" style="font-size:14px">' + esc(p.date) + '</span></div><span style="font-size:17px;color:var(--ink)">' + esc(p.text) + '</span>' +
       (p.note ? '<span class="note">' + esc(p.note) + '</span>' : '') + '</div>';
   });
   if (!html) html = '<div class="card pad">Nothing here yet.</div>';

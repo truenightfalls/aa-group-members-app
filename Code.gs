@@ -37,7 +37,13 @@ const CONFIG = {
 // Page
 // ---------------------------------------------------------------------------
 
+// True only in the sample-data demo, which has an extra file, Demo.gs. A real group never has it.
+function isDemo_() {
+  return typeof DEMO !== 'undefined';
+}
+
 function doGet(e) {
+  if (isDemo_()) prepareDemo_();
   if (e && e.parameter && e.parameter.ics) {
     return eventIcs_(e.parameter.ics);
   }
@@ -50,13 +56,14 @@ function doGet(e) {
   t.resourcesJson = JSON.stringify({
     intergroupName: SETTINGS.INTERGROUP_NAME, intergroupPhone: SETTINGS.INTERGROUP_PHONE, intergroupSite: SETTINGS.INTERGROUP_WEBSITE,
     site: SETTINGS.GROUP_WEBSITE, newcomer: SETTINGS.NEWCOMER_LINK, professionals: SETTINGS.PROFESSIONALS_LINK,
-    contribute: !!SETTINGS.CONTRIBUTION_LINK, timeZone: CONFIG.TIME_ZONE, pullEvents: SETTINGS.PULL_NNJAA_EVENTS
+    contribute: !!SETTINGS.CONTRIBUTION_LINK, timeZone: CONFIG.TIME_ZONE, pullEvents: SETTINGS.PULL_NNJAA_EVENTS,
+    demoCode: isDemo_() ? currentCode_() : ''
   });
   t.groupName = CONFIG.GROUP_NAME;
   t.shortName = CONFIG.SHORT_NAME;
   t.footer = CONFIG.FOOTER;
   return t.evaluate()
-    .setTitle(CONFIG.SHORT_NAME + ' Members')
+    .setTitle(CONFIG.SHORT_NAME + ' Members' + (isDemo_() ? ' (Demo)' : ''))
     .addMetaTag('viewport', 'width=device-width, initial-scale=1, viewport-fit=cover')
     .addMetaTag('apple-mobile-web-app-capable', 'yes')
     .addMetaTag('mobile-web-app-capable', 'yes');
@@ -97,8 +104,8 @@ function checkCode_(code) {
   if (!real || !CONFIG.APP_DATA_ID) return { needCode: true, error: 'The app isn\'t set up yet. Run setupApp in the script editor first.' };
   const cache = CacheService.getScriptCache();
   const locked = { needCode: true, error: 'Too many wrong codes were tried. Please wait an hour and try again.' };
-  if (wrongCodes_(cache).length >= CODE_MAX_FAILS) return locked;
   const given = String(code == null ? '' : code).trim();
+  if (!isDemo_() && wrongCodes_(cache).length >= CODE_MAX_FAILS) return locked;   // the demo shows its code, so it never locks
   if (!given) return { needCode: true, error: '' };
   if (given === real) return null;
   // One at a time, so a burst of guesses can't slip past the count.
@@ -224,7 +231,7 @@ function readNextMeeting_() {
     if (e.s < now) return;
     const info = { date: fmt(e.s, 'EEE, MMM d'), time: fmt(e.s, 'h:mm a'), type: e.t.split(/\s+-\s+/)[0], ms: e.s };
     if (/business meeting/i.test(e.t)) {
-      if (!out.business && (e.s - now) <= BUSINESS_NOTICE_DAYS * 86400000) out.business = info;
+      if (!out.business && (e.s - now) <= (isDemo_() ? 35 : BUSINESS_NOTICE_DAYS) * 86400000) out.business = info;
     } else if (!out.next) {
       out.next = info;
     }
@@ -307,7 +314,8 @@ function getTreasury_() {
     return {
       totals: totals,
       recent: entries.slice(0, CONFIG.RECENT_LEDGER_ROWS),
-      latestDate: entries.length ? entries[0].date : ''
+      latestDate: entries.length ? entries[0].date : '',
+      link: sheetLink_(CONFIG.CHECKBOOK_REGISTER_ID)
     };
   });
 }
@@ -495,6 +503,11 @@ function getSeventh_() {
   return { link: SETTINGS.CONTRIBUTION_LINK };
 }
 
+// Address for the "Open full ..." buttons. Off by default in Settings.gs, and only sent after the group code.
+function sheetLink_(id) {
+  return SETTINGS.SHOW_SHEET_LINKS && id ? 'https://docs.google.com/spreadsheets/d/' + id + '/edit' : '';
+}
+
 function getMinutes_() {
   return safe_(function () {
     const items = readTab_('Minutes').filter(function (m) { return m['Title']; }).map(function (m) {
@@ -517,7 +530,7 @@ function getMotions_() {
       items.push({ n: clean_(r[0]), date: prettyDate_(r[1]), text: clean_(r[2]), outcome: clean_(r[3]), t: sortTime_(r[1]), k: i });
     }
     sortChrono_(items);
-    return { items: items };
+    return { items: items, link: sheetLink_(CONFIG.BOOK_OF_MOTIONS_ID) };
   });
 }
 
@@ -532,7 +545,7 @@ function getPractices_() {
       items.push({ n: clean_(r[0]), date: prettyDate_(r[1]), type: clean_(r[2]) || 'Other', text: clean_(r[3]), note: clean_(r[4]), t: sortTime_(r[1]), k: i });
     }
     sortChrono_(items);
-    return { items: items };
+    return { items: items, link: sheetLink_(CONFIG.BOOK_OF_PRACTICES_ID) };
   });
 }
 

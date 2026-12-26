@@ -30,9 +30,14 @@ const SETTINGS = {
   // Celebrants uses the same dates, whichever you choose. To leave someone out of both, leave their date blank.
   SHOW_SOBRIETY_DATES: false,
 
+  // Show "Open full ..." buttons for the checkbook register, Book of Motions and Book of Current Practices?
+  // They only work for people you share those sheets with, so leave this false unless you've done that.
+  SHOW_SHEET_LINKS: false,
+
   // Northern New Jersey groups only: also list events from nnjaa.org each morning? true or false
   PULL_NNJAA_EVENTS: false,
   // Which group and district events to keep (Northern NJ and Northeast events are always kept).
   MY_TOWNS: [],                           // such as ['Springfield', 'Riverton']
-  MY_DISTRICTS: []                        // such as ['01', '02']
+  MY_DISTRICTS: [],                       // such as ['01', '02']
+  MY_KEYWORDS: []                         // also keep any event that mentions these, such as ['young people']
 };

@@ -289,6 +289,7 @@ function renderCode(msg) {
   content.innerHTML = '<div class="card pad" style="display:flex;flex-direction:column;gap:12px">' +
     '<b style="font-size:20px;color:var(--ink)">Enter the group code</b>' +
     '<span class="note">Ask for the code at the meeting. It changes from time to time.</span>' +
+    (OPT.demoCode ? '<span class="chip" style="align-self:flex-start;font-size:13px">Demo code: ' + esc(OPT.demoCode) + '</span>' : '') +
     '<form id="codeform" style="display:flex;flex-direction:column;gap:12px">' +
     '<label for="codein" class="note" style="font-weight:bold">Group code</label>' +
     '<input id="codein" class="codein" type="text" inputmode="numeric" autocomplete="off" maxlength="12">' +
@@ -319,7 +320,7 @@ function tryCode(v) {
 function setTop(screen) {
   var top = document.getElementById('top');
   if (screen === 'home') {
-    top.innerHTML = '<img src="' + esc(LOGO) + '" alt="' + esc(SHORT_NAME) + ' logo"><div class="brand"><b>' + esc(SHORT_NAME) + ' Members</b><small>' + esc(GROUP_NAME) + '</small></div>';
+    top.innerHTML = '<img src="' + esc(LOGO) + '" alt="' + esc(SHORT_NAME) + ' logo"><div class="brand"><b>' + esc(SHORT_NAME) + ' Members</b><small>' + esc(GROUP_NAME) + (OPT.demoCode ? ' · Demo, all data is made up' : '') + '</small></div>';
   } else {
     top.innerHTML = (stack.length > 1 ? '<button type="button" class="back" data-back aria-label="Back">' + svg('back', '#2484C6', 20, 2.5) + '</button>' : '') + '<h1>' + esc(SCREENS[screen].title) + '</h1>';
   }
@@ -649,7 +650,7 @@ function renderHoliday(d) {
   var days = d.days || [];
   var html = '<div class="holihead"><span class="holieye">Holiday season</span>' +
     '<span class="big">Spend the holidays with A.A. friends</span>' +
-    '<span class="sub">Alkathons and holiday meetings. The one closest to us is marked for each day.</span></div>';
+    '<span class="sub">Alkathons and holiday meetings. The one closest to us is marked for each day.' + (OPT.demoCode ? ' All of these are samples.' : '') + '</span></div>';
   if (!days.length) html += '<div class="card pad">Nothing coming up right now. Check back soon.</div>';
   days.forEach(function (g) {
     html += '<div class="label holilabel">' + esc([g.holiday, g.when].filter(Boolean).join(' · ')) + '</div>';
@@ -781,7 +782,7 @@ function splitEvents(d) {
   return out;
 }
 function eventsNote(d) {
-  return '<div class="note">In date order.' + (OPT.pullEvents ? ' Includes events from nnjaa.org.' : '') + (d.updated ? ' Updated ' + esc(d.updated) + '.' : '') + '</div>';
+  return '<div class="note">In date order.' + (OPT.pullEvents ? ' Includes events from nnjaa.org.' : '') + (OPT.demoCode ? ' The ones marked (sample) are made up.' : '') + (d.updated ? ' Updated ' + esc(d.updated) + '.' : '') + '</div>';
 }
 function renderEvents(d) {
   var ev = splitEvents(d);
@@ -902,6 +903,11 @@ function renderNews(d) {
   content.innerHTML = html;
 }
 
+// Shows only when SHOW_SHEET_LINKS is on in Settings.gs.
+function fullButton(link, label) {
+  return link ? '<a class="btn2" href="' + esc(link) + '" target="_blank" rel="noopener">' + esc(label) + '</a>' : '';
+}
+
 // ---------- Treasury ----------
 function renderTreasury(d) {
   var t = d.totals || {};
@@ -917,7 +923,7 @@ function renderTreasury(d) {
     html += '<div class="row"><div class="main"><span style="font-size:14px;color:var(--ink)">' + esc(r.what) + '</span><span class="s">' +
       esc(r.date) + (r.how ? ' · ' + esc(r.how) : '') + '</span></div><span class="' + (r.isOut ? 'out' : 'in') + '">' + esc(r.amount) + '</span></div>';
   });
-  html += '</div>';
+  html += '</div>' + fullButton(d.link, 'Open full register');
   content.innerHTML = html;
 }
 
@@ -955,7 +961,7 @@ var motions = [];
 function renderMotions(d) {
   motions = d.items || [];
   content.innerHTML = '<label class="search">Search motions<input type="search" id="mq" placeholder="Word or motion number" autocomplete="off"></label>' +
-    '<div id="mlist" style="display:flex;flex-direction:column;gap:12px"></div>';
+    '<div id="mlist" style="display:flex;flex-direction:column;gap:12px"></div>' + fullButton(d.link, 'Open the full Book of Motions');
   document.getElementById('mq').addEventListener('input', function () { drawMotions(this.value); });
   drawMotions('');
 }
@@ -983,7 +989,8 @@ function renderBusiness() {
 function renderSeventh(d) {
   content.innerHTML = '<div class="card pad" style="gap:12px"><b style="font-size:20px;line-height:1.3;color:var(--ink)">Our group is self-supporting</b>' +
     '<span>Contributions from members cover our rent, coffee and literature. Give what you can. If you can\'t right now, keep coming back.</span>' +
-    '<a class="btnsolid" href="' + esc(d.link) + '" target="_blank" rel="noopener">Contribute online</a></div>' +
+    '<a class="btnsolid" href="' + esc(d.link) + '" target="_blank" rel="noopener">Contribute online</a>' +
+    (OPT.demoCode ? '<span class="note">In a real app this opens the group\'s own payment link. The demo only opens Venmo\'s front page.</span>' : '') + '</div>' +
     '<div class="hsteps"><span class="hh">Keep it anonymous</span><span>If the payment app allows it, set the payment to <b>Private</b>, and leave A.A. out of the note.</span></div>';
 }
 
@@ -1017,6 +1024,7 @@ function renderPractices(d) {
       (p.note ? '<span class="note">' + esc(p.note) + '</span>' : '') + '</div>';
   });
   if (!html) html = '<div class="card pad">Nothing here yet.</div>';
+  html += fullButton(d.link, 'Open the full Book of Current Practices');
   content.innerHTML = html;
 }
 

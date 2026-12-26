@@ -18,6 +18,7 @@ const TABS = {
 };
 
 function setupApp() {
+  if (isDemo_()) throw new Error('This is the demo. It sets itself up.');
   const props = PropertiesService.getScriptProperties();
   if (props.getProperty('APP_DATA_ID')) throw new Error('Setup has already been run. Your sheets are in your Google Drive.');
   if (SETTINGS.GROUP_NAME === 'Your Group Name') throw new Error('Fill in Settings.gs first (at least GROUP_NAME and SHORT_NAME), save, and run this again.');
@@ -169,6 +170,7 @@ const NNJAA = {
 
 /** Pulls the events now and again every morning. Works once; after that the timer does it. */
 function startEventPull() {
+  if (isDemo_()) throw new Error('This is the demo. Its own timer does this.');
   if (!SETTINGS.PULL_NNJAA_EVENTS) throw new Error('Set PULL_NNJAA_EVENTS to true in Settings.gs first.');
   if (eventTimers_().length) throw new Error('The morning event refresh is already on.');
   pullEvents_();
@@ -299,6 +301,7 @@ function keepEvent_(mode, ev) {
   if (skipTitle_(ev.title)) return false;
   if (mode === 'all') return true;
   const text = ev.raw.toLowerCase();
+  if ((SETTINGS.MY_KEYWORDS || []).some(function (k) { return text.indexOf(k.toLowerCase()) >= 0; })) return true;
   if (mode === 'district') {
     const m = ev.raw.match(/district=([0-9\-]+)/);
     if (!m) return false;

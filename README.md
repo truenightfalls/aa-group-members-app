@@ -113,6 +113,8 @@ Open the new folder in Google Drive. It has six sheets. Start with **App Data** 
 | Book of Motions | Number, date, motion, and Passed or Failed. |
 | Book of Current Practices | Motion number, date, type, the practice, and any notes. |
 
+**Optional buttons.** SHOW_SHEET_LINKS in Settings.gs adds buttons that open the full register, Book of Motions and Book of Current Practices. Turn it on only if you've shared those three sheets with your members, and never share App Data.
+
 ## Part 5: Turn the app on (5 minutes)
 
 1. Go back to your project at **script.google.com**. Click **Deploy**, then **New deployment**.
@@ -145,7 +147,7 @@ Members may see a line from Google saying the app was made by a Google Apps Scri
 
 **Each December.** Setup made tabs for two years in Service Commitments. When you need the next one, duplicate a tab, name it for the new year, and replace the names and election dates.
 
-**Northern New Jersey groups.** The app can also list events from nnjaa.org every morning. In Settings.gs, set **PULL_NNJAA_EVENTS** to `true` and fill in **MY_TOWNS** and **MY_DISTRICTS** with your own. Save, run **startEventPull** once from Setup.gs, and publish a new version as described above. To stop, set it to `false`, save, run **stopEventPull**, and publish again.
+**Northern New Jersey groups.** The app can also list events from nnjaa.org every morning. In Settings.gs, set **PULL_NNJAA_EVENTS** to `true` and fill in **MY_TOWNS** and **MY_DISTRICTS** with your own. **MY_KEYWORDS** also keeps any event that mentions words you choose. Save, run **startEventPull** once from Setup.gs, and publish a new version as described above. To stop, set it to `false`, save, run **stopEventPull**, and publish again.
 
 ## If something goes wrong
 

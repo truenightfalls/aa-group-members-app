@@ -25,6 +25,8 @@ Please read this part first and share it with your group.
 - A Google account that belongs to the group, such as a new free Gmail account. Avoid a personal account, because the app would stop if that person left.
 - The five files that came with this guide: **Settings.gs**, **Code.gs**, **Setup.gs**, **Index.html** and **appsscript.json**.
 
+Reading this on GitHub? Click a file's name in the list above this guide, then click the **Copy raw file** icon (two overlapping squares) to copy everything in it. If you were sent the files instead, open each one in a plain text program such as Notepad or TextEdit. Open Index.html that way too, because double-clicking it opens a web page.
+
 ## Part 1: Put the files into Google (15 minutes)
 
 Sign in to the group's Google account, and only that account. A private or incognito window makes this easy. Being signed in to several Google accounts can cause errors.
@@ -152,7 +154,7 @@ Members may see a line from Google saying the app was made by a Google Apps Scri
 | "The app isn't set up yet" | Run **setupApp** (Part 3). |
 | "Fill in Settings.gs first" | Change GROUP_NAME in Settings.gs, save, and run setupApp again. |
 | A red error when you save or run | Usually a missing quote mark or comma in Settings.gs. Compare it with the original file. |
-| "Too many wrong codes were tried" | After 20 wrong tries, the app locks for everyone for up to an hour. Wait, then try again. If it keeps happening, change the code. |
+| "Too many wrong codes were tried" | After 10 different wrong codes, the app locks for everyone for up to an hour. The same wrong code counts only once. Wait, then try again. If it keeps happening, change the code. |
 | "Sorry, unable to open the file at this time" | The phone or computer is probably signed in to several Google accounts. Try a private window. |
 | "Could not find the ... header" | A bold heading was changed or deleted in that sheet. Put it back. |
 | A new entry doesn't show | Check that its date looks like 3/15/2027, then wait 15 minutes. |

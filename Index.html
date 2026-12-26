@@ -253,7 +253,7 @@ var SCREENS = {
   business: { title: 'Group Business', local: true, render: renderBusiness },
   holiday: { title: 'Holiday Alkathons', fn: 'getHoliday', render: renderHoliday },
   resources: { title: 'Resources', local: true, render: renderResources },
-  seventh: { title: '7th Tradition', local: true, render: renderSeventh }
+  seventh: { title: '7th Tradition', fn: 'getSeventh', render: renderSeventh }
 };
 var TABS = ['home', 'events', 'phone'];
 var TILES = ['celebrants', 'positions', 'phone', 'events', 'news', 'treasury', 'minutes', 'guide', 'motions', 'practices'];
@@ -980,10 +980,10 @@ function renderBusiness() {
 // ---------- 7th Tradition ----------
 // The link comes from CONTRIBUTION_LINK in Settings.gs.
 // For Venmo use a venmo.com/u/NAME link: phones open those in the Venmo app.
-function renderSeventh() {
+function renderSeventh(d) {
   content.innerHTML = '<div class="card pad" style="gap:12px"><b style="font-size:20px;line-height:1.3;color:var(--ink)">Our group is self-supporting</b>' +
     '<span>Contributions from members cover our rent, coffee and literature. Give what you can. If you can\'t right now, keep coming back.</span>' +
-    '<a class="btnsolid" href="' + esc(OPT.contribute) + '" target="_blank" rel="noopener">Contribute online</a></div>' +
+    '<a class="btnsolid" href="' + esc(d.link) + '" target="_blank" rel="noopener">Contribute online</a></div>' +
     '<div class="hsteps"><span class="hh">Keep it anonymous</span><span>If the payment app allows it, set the payment to <b>Private</b>, and leave A.A. out of the note.</span></div>';
 }
 

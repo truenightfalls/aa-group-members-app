@@ -50,7 +50,7 @@ function doGet(e) {
   t.resourcesJson = JSON.stringify({
     intergroupName: SETTINGS.INTERGROUP_NAME, intergroupPhone: SETTINGS.INTERGROUP_PHONE, intergroupSite: SETTINGS.INTERGROUP_WEBSITE,
     site: SETTINGS.GROUP_WEBSITE, newcomer: SETTINGS.NEWCOMER_LINK, professionals: SETTINGS.PROFESSIONALS_LINK,
-    contribute: SETTINGS.CONTRIBUTION_LINK, timeZone: CONFIG.TIME_ZONE, pullEvents: SETTINGS.PULL_NNJAA_EVENTS
+    contribute: !!SETTINGS.CONTRIBUTION_LINK, timeZone: CONFIG.TIME_ZONE, pullEvents: SETTINGS.PULL_NNJAA_EVENTS
   });
   t.groupName = CONFIG.GROUP_NAME;
   t.shortName = CONFIG.SHORT_NAME;
@@ -69,17 +69,16 @@ function doGet(e) {
 // Project Settings (gear icon) > Script Properties > APP_CODE > Edit.
 // ---------------------------------------------------------------------------
 
-const CODE_MAX_FAILS = 20;   // wrong codes (from anyone) before a one-hour lockout
+const CODE_MAX_FAILS = 10;   // different wrong codes (from anyone) before a one-hour lockout
 
 function api(name, code) {
-  // The meeting call runs beside the home call, so only the home call counts a wrong code.
-  const block = checkCode_(code, name !== 'getMeeting');
+  const block = checkCode_(code);
   if (block) return block;
   const screens = {
     getHome: getHome_, getPositions: getPositions_, getGuide: getGuide_, getTreasury: getTreasury_,
     getPhone: getPhone_, getCelebrants: getCelebrants_, getEvents: getEvents_, getNews: getNews_,
     getMinutes: getMinutes_, getMotions: getMotions_, getPractices: getPractices_,
-    getHoliday: getHoliday_, getMeeting: getMeeting_
+    getHoliday: getHoliday_, getMeeting: getMeeting_, getSeventh: getSeventh_
   };
   const fn = screens[name];
   if (!fn) return { error: 'Unknown screen.' };
@@ -91,16 +90,35 @@ function currentCode_() {
   return String(PropertiesService.getScriptProperties().getProperty('APP_CODE') || '').trim();
 }
 
-function checkCode_(code, countFail) {
+// Every call counts, whichever screen it asks for. The same wrong code counts once, so members
+// whose phones still hold the old code don't lock everyone out.
+function checkCode_(code) {
   const real = currentCode_();
   if (!real || !CONFIG.APP_DATA_ID) return { needCode: true, error: 'The app isn\'t set up yet. Run setupApp in the script editor first.' };
   const cache = CacheService.getScriptCache();
-  const fails = Number(cache.get('codeFails') || 0);
-  if (fails >= CODE_MAX_FAILS) return { needCode: true, error: 'Too many wrong codes were tried. Please wait an hour and try again.' };
+  const locked = { needCode: true, error: 'Too many wrong codes were tried. Please wait an hour and try again.' };
+  if (wrongCodes_(cache).length >= CODE_MAX_FAILS) return locked;
   const given = String(code == null ? '' : code).trim();
-  if (given && given === real) return null;
-  if (given && countFail !== false) cache.put('codeFails', String(fails + 1), 3600);
-  return { needCode: true, error: given ? 'That code didn\'t work. Check the group code and try again.' : '' };
+  if (!given) return { needCode: true, error: '' };
+  if (given === real) return null;
+  // One at a time, so a burst of guesses can't slip past the count.
+  const lock = LockService.getScriptLock();
+  if (!lock.tryLock(5000)) return locked;
+  try {
+    const wrong = wrongCodes_(cache);
+    const short = given.slice(0, 60);
+    if (wrong.indexOf(short) < 0) {
+      wrong.push(short);
+      cache.put('wrongCodes', JSON.stringify(wrong), 3600);
+    }
+  } finally {
+    lock.releaseLock();
+  }
+  return { needCode: true, error: 'That code didn\'t work. Check the group code and try again.' };
+}
+
+function wrongCodes_(cache) {
+  try { return JSON.parse(cache.get('wrongCodes')) || []; } catch (e) { return []; }
 }
 
 // ---------------------------------------------------------------------------
@@ -470,6 +488,11 @@ function readPosts_() {
   });
   posts.sort(function (a, b) { return b.t - a.t; });
   return posts;
+}
+
+// The link can show a person's name, so it's sent only after the group code is checked.
+function getSeventh_() {
+  return { link: SETTINGS.CONTRIBUTION_LINK };
 }
 
 function getMinutes_() {

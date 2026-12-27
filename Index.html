@@ -226,8 +226,8 @@
   .nav button{font-size:14px;min-height:56px}
   .homegrid{gap:8px}
   .home.tight .tile.holirow{min-height:48px}
-  @media (max-width:370px){.content.home .homegrid .tile{font-size:13px}.money{gap:8px}.money .card{padding:10px}.money b{font-size:18px}}
-  @media (max-width:340px){.money{grid-template-columns:1fr}.content.home .homegrid .tile{font-size:12px;padding:4px 0;letter-spacing:-.01em}.calbar b{font-size:18px}}
+  @media (max-width:370px){.content.home .homegrid .tile{font-size:14px}.money{gap:8px}.money .card{padding:10px}.money b{font-size:18px}}
+  @media (max-width:340px){.money{grid-template-columns:1fr}.content.home .homegrid .tile{padding:4px 0;letter-spacing:-.01em}.calbar b{font-size:18px}}
   @media (max-width:350px){.event{flex-direction:column}.badge{flex-direction:row;gap:6px;width:auto;padding:4px 12px;align-items:center}}
   :root { --page: #FFFFFF; --soft: #F4F6F8; }
   html[data-theme="dark"] { --soft: #1B2733; }
@@ -269,7 +269,7 @@
   .postform input,.postform select,.postform textarea{border-color:#7B8794}
   .banner .eyebrow,.holieye,.hsteps .hh{text-transform:none;letter-spacing:0;font-size:15px}
   .hsteps{border:0}
-  @media (max-width:340px){.calbar b{font-size:16px}.calbar .back{width:44px}.caltoday{padding:0 6px}}
+  @media (max-width:340px){.calbar b{font-size:16px}.calbar .back{width:48px}.caltoday{padding:0 6px}}
   /* Bottom bar: the current tab gets a colored pill, a filled icon and a bold label (Material 3). */
   .nav button { color: #5F6B76; font-weight: 600; }
   .nav button svg { box-sizing: border-box; width: 64px; height: 32px; padding: 4px 20px; border-radius: 16px; }
@@ -284,7 +284,6 @@
   .newbar .bizt b { color: #0B5566; }
   .newbar .bizt small { color: #44606B; }
   .newshare { border: none; border-radius: 24px; min-height: 48px; padding: 0 18px; background: #0E7490; color: #fff; font: inherit; font-size: 15px; font-weight: 800; cursor: pointer; flex-shrink: 0; }
-  .home.tight .newshare { min-height: 40px; }
   .qrbox { background: #fff; text-align: center; }
   .qrbox svg { width: 100%; max-width: 260px; height: auto; display: block; margin: 8px auto 0; }
   .bigshare { display: block; width: 100%; min-height: 52px; margin-top: 12px; border: none; border-radius: 26px; background: #0E7490; color: #fff; font: inherit; font-weight: 800; cursor: pointer; }
@@ -302,6 +301,11 @@
   .chatbar { display: flex; align-items: center; gap: 12px; width: 100%; min-height: 56px; padding: 12px 14px; margin-bottom: 12px; border: none; border-radius: 14px; background: #E9F9EF; color: var(--ink); font: inherit; font-size: 17px; font-weight: 800; text-align: left; cursor: pointer; }
   .chatbar .go { margin-left: auto; display: flex; }
   .waicon { flex-shrink: 0; fill: #25D366; }
+  @media (max-width: 374px) { .home .homegrid { grid-template-columns: repeat(2, minmax(0, 1fr)); } .home .homegrid .tile { aspect-ratio: auto; } }
+  .banner .eyebrow { color: #fff; }   /* 4.5:1 on teal */
+  .card.pad a[href^="tel:"] { display: inline-flex; align-items: center; min-height: 48px; }
+  @media (max-width: 374px) { .card.calgrid { gap: 0; padding-left: 0; padding-right: 0; } }   /* day buttons stay 48px wide */
+  .calmenu summary:hover { color: var(--teal-dark); }
 </style>
 </head>
 <body>

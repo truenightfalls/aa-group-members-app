@@ -16,7 +16,8 @@ const SETTINGS = {
 
   // Links on the Resources screen
   GROUP_WEBSITE: '',
-  NEWCOMER_LINK: '',                      // a newcomer packet or page
+  NEWCOMER_LINK: '',                      // a newcomer packet or page. Home has a Share button with a QR code for it
+                                          // (it uses GROUP_WEBSITE if this is blank)
   PROFESSIONALS_LINK: '',                 // a page for professionals
   INTERGROUP_NAME: '',                    // your Intergroup or Central Office
   INTERGROUP_PHONE: '',                   // such as '555-555-0100'

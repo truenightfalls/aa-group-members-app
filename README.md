@@ -154,6 +154,8 @@ Give members the link and the code. The code screen shows how to save the app to
 
 Members may see a line from Google saying the app was made by a Google Apps Script user. That's normal.
 
+**Newcomer Packet button.** Fill in NEWCOMER_LINK (or GROUP_WEBSITE) in Settings.gs and the home screen shows a Newcomer Packet row. Tapping the row opens the page. **Share** shows a QR code a newcomer can scan from your phone, and a button to send them the link. They never get the app's link or code.
+
 ## Keeping it going
 
 **Day to day.** Type in the sheets. Most changes show right away. Announcements can take 1 minute, positions on the home screen and holiday events 5, and meeting times 15. To skip the wait, run **refreshAppNow** from Code.gs.

@@ -823,7 +823,7 @@ function upRow(icon, title, sub, more) {
 }
 function renderHome() {
   var html = '<div class="card upnext"><div id="meet" class="slot">' + (readCache('getMeeting') ? '' : HOME_SHAPE) + '</div><div id="banner" class="slot">' + (readCache('getHome') ? '' : HOME_SHAPE + HOME_SHAPE) + '</div></div>' +
-    tileGrid(['celebrants', 'positions', 'news', 'guide', 'business', 'resources'], 'grid homegrid') + '<div id="holi" class="slot"></div>';
+    tileGrid(['celebrants', 'positions', 'news', OPT.contribute ? 'seventh' : 'guide', 'business', 'resources'], 'grid homegrid') + '<div id="holi" class="slot"></div>';
   content.innerHTML = html;
   var my = ++requestId;
   var oldMeet = readCache('getMeeting');
@@ -1226,8 +1226,8 @@ function drawMotions(q) {
 
 // ---------- Group business ----------
 function renderBusiness() {
-  content.innerHTML = '<div class="note">Treasury, contributions, minutes, and the Books our group conscience keeps.</div>' +
-    tileGrid(['treasury', 'seventh', 'minutes', 'motions', 'practices'].filter(function (k) { return k !== 'seventh' || OPT.contribute; }), 'grid grid2');
+  content.innerHTML = '<div class="note">' + (OPT.contribute ? 'What each position does, treasury' : 'Treasury') + ', minutes, and the Books our group conscience keeps.</div>' +
+    tileGrid(['guide', 'treasury', 'minutes', 'motions', 'practices'].filter(function (k) { return k !== 'guide' || OPT.contribute; }), 'grid grid2');   // without contributions, Position Guide is on Home
 }
 
 // ---------- 7th Tradition ----------

@@ -336,7 +336,7 @@ function getPhone_() {
       };
     }).filter(function (p) { return p.name; });
     people.sort(function (a, b) { return a.name.localeCompare(b.name); });
-    return { people: people };
+    return { people: people, chat: SETTINGS.WHATSAPP_LINK || '' };
   });
 }
 

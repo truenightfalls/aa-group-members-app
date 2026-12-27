@@ -20,12 +20,15 @@ const SETTINGS = {
                                           // (it uses GROUP_WEBSITE if this is blank)
   PROFESSIONALS_LINK: '',                 // a page for professionals
   INTERGROUP_NAME: '',                    // your Intergroup or Central Office
-  INTERGROUP_PHONE: '',                   // such as '555-555-0100'
+  INTERGROUP_PHONE: '',                   // such as '(555) 555-0100'
   INTERGROUP_WEBSITE: '',                 // such as 'https://www.example.org/'
 
   // 7th Tradition button, such as 'https://venmo.com/u/NAME'. '' hides the button.
   // Get a group conscience first: this link can show a person's name.
   CONTRIBUTION_LINK: '',
+
+  // Optional: a WhatsApp group invite link. Members see it on Phone List, after the group code.
+  WHATSAPP_LINK: '',
 
   // Who gets the email when a member's announcement is waiting for approval? '' sends none.
   ADMIN_EMAIL: '',

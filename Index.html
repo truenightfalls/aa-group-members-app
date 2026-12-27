@@ -97,6 +97,7 @@
   .calopts a { display: block; padding: 11px 14px; font-size: 16px; color: var(--ink); text-decoration: none; }
   .calopts a:hover { background: var(--tint); }
   .grid2 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .grid2 .tile:last-child:nth-child(odd) { grid-column: 1 / -1; }   /* no empty square */
   .bizbtn { display: flex; align-items: center; gap: 12px; width: 100%; padding: 14px; cursor: pointer; text-align: left; font: inherit; margin-top: 4px; }
   .bizbtn:hover { border-color: var(--teal); }
   .bizt { flex: 1; display: flex; flex-direction: column; }
@@ -822,7 +823,7 @@ function upRow(icon, title, sub, more) {
 }
 function renderHome() {
   var html = '<div class="card upnext"><div id="meet" class="slot">' + (readCache('getMeeting') ? '' : HOME_SHAPE) + '</div><div id="banner" class="slot">' + (readCache('getHome') ? '' : HOME_SHAPE + HOME_SHAPE) + '</div></div>' +
-    tileGrid(['celebrants', 'events', 'news', 'positions', 'business', 'resources'], 'grid homegrid') + '<div id="holi" class="slot"></div>';
+    tileGrid(['celebrants', 'positions', 'news', 'guide', 'business', 'resources'], 'grid homegrid') + '<div id="holi" class="slot"></div>';
   content.innerHTML = html;
   var my = ++requestId;
   var oldMeet = readCache('getMeeting');
@@ -1225,8 +1226,8 @@ function drawMotions(q) {
 
 // ---------- Group business ----------
 function renderBusiness() {
-  content.innerHTML = '<div class="note">What each position does, treasury, contributions, minutes, and the Books our group conscience keeps.</div>' +
-    tileGrid(['guide', 'treasury', 'seventh', 'minutes', 'motions', 'practices'].filter(function (k) { return k !== 'seventh' || OPT.contribute; }), 'grid grid2');
+  content.innerHTML = '<div class="note">Treasury, contributions, minutes, and the Books our group conscience keeps.</div>' +
+    tileGrid(['treasury', 'seventh', 'minutes', 'motions', 'practices'].filter(function (k) { return k !== 'seventh' || OPT.contribute; }), 'grid grid2');
 }
 
 // ---------- 7th Tradition ----------

@@ -419,7 +419,7 @@ function setTop(screen) {
   if (screen === 'home') {
     top.innerHTML = '<img src="' + esc(LOGO) + '" alt="' + esc(SHORT_NAME) + ' logo"><div class="brand"><b>' + esc(SHORT_NAME) + ' Members</b><small>' + esc(GROUP_NAME) + (OPT.demoCode ? ' · Demo, made-up data' : '') + '</small></div>';
   } else {
-    top.innerHTML = (stack.length > 1 || TABS.indexOf(screen) > 0 ? '<button type="button" class="back" data-back aria-label="Back">' + svg('back', '#2484C6', 20, 2.5) + '</button>' : '') + '<h1>' + esc(SCREENS[screen].title) + '</h1>';
+    top.innerHTML = (stack.length > 1 ? '<button type="button" class="back" data-back aria-label="Back">' + svg('back', '#2484C6', 20, 2.5) + '</button>' : '') + '<h1>' + esc(SCREENS[screen].title) + '</h1>';
   }
   var tab = TABS.indexOf(screen) >= 0 ? screen : stack[0].screen;
   TABS.forEach(function (k) {
@@ -465,7 +465,7 @@ function go(screen, how) {
   if (how === 'tab') fade();
 }
 function goBack() {
-  if (stack.length < 2) return current !== 'home' && TABS.indexOf(current) > 0 ? goTab('home') : undefined;   // Events and Phone List go back to Home
+  if (stack.length < 2) return;
   endMove();
   var ghost = snapshot();
   stack.pop();

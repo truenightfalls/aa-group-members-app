@@ -729,10 +729,12 @@ function drawCalendar() {
     '<button type="button" class="farbtn caltoday" data-cal="today">Today</button></div>' +
     '<div class="card calgrid">' + cells + '</div>' +
     '<div class="legend">' + used.map(function (k) { return '<span><i style="background:' + CAL_KINDS[k].color + '"></i>' + CAL_KINDS[k].name + '</span>'; }).join('') + '</div>';
-  var shown = calDay ? (byDay[calDay] || []) : d.items;
+  // The full month list leaves out days that have passed. Tapping a day still shows it.
+  var shown = calDay ? (byDay[calDay] || []) : d.items.filter(function (x) { return x.d >= d.today; });
+  var passed = !calDay && shown.length < d.items.length;
   if (calDay) html += '<div class="evhead"><span class="label">' + esc(dayName(calDay)) + '</span><button type="button" class="farbtn" data-day="' + calDay + '">Whole month</button></div>';
-  else html += '<div class="label">All of ' + esc(d.label) + '</div>';
-  if (!shown.length) html += '<div class="card pad">Nothing listed' + (calDay ? ' on this day' : '') + '.</div>';
+  else html += '<div class="label">' + (passed ? 'Coming up in ' : 'All of ') + esc(d.label) + '</div>';
+  if (!shown.length) html += '<div class="card pad">' + (passed ? 'Nothing left this month. Tap a day to see what has passed.' : 'Nothing listed' + (calDay ? ' on this day' : '') + '.') + '</div>';
   else html += '<div class="card list">' + shown.map(function (x) {
     var k = CAL_KINDS[x.kind] || CAL_KINDS.event;
     var p = x.d.split('-');

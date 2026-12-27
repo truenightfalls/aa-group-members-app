@@ -136,12 +136,13 @@ function wrongCodes_(cache) {
 // Screens that many people open keep their answer for a few minutes, so the
 // app doesn't re-read every sheet on each tap. New posts show within CACHE_SECONDS.
 const CACHE_SECONDS = 300;
-function cached_(key, fn) {
+const NEWS_CACHE_SECONDS = 60;   // announcements show sooner than everything else
+function cached_(key, fn, seconds) {
   const cache = CacheService.getScriptCache();
   const hit = cache.get(key);
   if (hit) { try { return JSON.parse(hit); } catch (e) {} }
   const value = fn();
-  if (value && !value.error) { try { cache.put(key, JSON.stringify(value), CACHE_SECONDS); } catch (e) {} }
+  if (value && !value.error) { try { cache.put(key, JSON.stringify(value), seconds || CACHE_SECONDS); } catch (e) {} }
   return value;
 }
 
@@ -149,13 +150,13 @@ function getHome_() {
   const home = cached_('home', function () {
     return safe_(function () {
       const p = readPositions_();
-      const news = readPosts_().slice(0, 1);   // a coming cancellation sorts first
       let holiday = 0;
       try { holiday = readHoliday_().length; } catch (e) { holiday = 0; }
-      return { nextElection: p.nextElection, nextElectionMs: p.nextElectionMs, quarterLabel: p.quarterLabel, latestNews: news[0] || null, holiday: holiday };
+      return { nextElection: p.nextElection, nextElectionMs: p.nextElectionMs, quarterLabel: p.quarterLabel, holiday: holiday };
     });
   });
   if (!home || home.error) return home;
+  home.latestNews = ((getNews_() || {}).items || [])[0] || null;   // a coming cancellation sorts first
   const meet = getMeeting_();
   home.nextMeeting = meet.nextMeeting;
   home.business = meet.business;
@@ -465,7 +466,7 @@ function getNews_() {
     return safe_(function () {
       return { items: readPosts_() };
     });
-  });
+  }, NEWS_CACHE_SECONDS);
 }
 
 // Posts from the Announcements tab, newest first.

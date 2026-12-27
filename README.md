@@ -156,14 +156,14 @@ Members may see a line from Google saying the app was made by a Google Apps Scri
 
 ## Keeping it going
 
-**Day to day.** Type in the sheets. Most changes show right away. Announcements, positions on the home screen and holiday events can take 5 minutes, and meeting times 15. To skip the wait, run **refreshAppNow** from Code.gs.
+**Day to day.** Type in the sheets. Most changes show right away. Announcements can take 1 minute, positions on the home screen and holiday events 5, and meeting times 15. To skip the wait, run **refreshAppNow** from Code.gs.
 
 ### Approving announcements
 Anyone with the group code can send an announcement from the Announcements screen: a meeting cancellation, a meeting change, a new event or a general note. It shows their first name and last initial. Nobody sees it until you approve it.
 
 1. Open the **App Data** sheet and click the **Member Posts** tab.
 2. Read the post. In the **Status** column, choose **Approved** or **Rejected**. You can fix the wording first.
-3. An approved post shows within about 5 minutes. A cancellation is marked in red. A post with a date also appears on the calendar and drops off after that date. A post without one shows for 30 days.
+3. An approved post shows within about a minute. The calendar can take 5. A cancellation is marked in red. A post with a date also appears on the calendar and drops off after that date. A post without one shows for 30 days.
 
 If ADMIN_EMAIL is filled in, that address gets an email the morning after a post arrives, and again every 3 days while anything is still Pending. To take down an approved post, change its Status to Rejected. Approving a cancellation does not remove the meeting itself. Add the date to **Skip dates** in Weekly Meetings for that.
 
@@ -194,7 +194,7 @@ The app holds up to 20 waiting posts and accepts up to 10 an hour.
 | "Too many wrong codes were tried" | After 10 different wrong codes, the app locks for everyone for up to an hour. The same wrong code counts only once. Wait, then try again. If it keeps happening, change the code. |
 | "Sorry, unable to open the file at this time" | The phone or computer is probably signed in to several Google accounts. Try a private window. |
 | "Could not find the ... header" | A bold heading was changed or deleted in that sheet. Put it back. |
-| A member's announcement doesn't show | Its Status must say Approved. Then wait 5 minutes. |
+| A member's announcement doesn't show | Its Status must say Approved. Then wait 1 minute. |
 | A new entry doesn't show | Check that its date looks like 3/15/2027, then wait 15 minutes. |
 | A changed setting doesn't show | Publish a new version (see Change a setting). |
 

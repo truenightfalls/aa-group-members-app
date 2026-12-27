@@ -209,10 +209,9 @@
   .postform small { font-weight: normal; color: var(--muted); }
   .postform input, .postform select, .postform textarea { width: 100%; min-width: 0; min-height: 46px; border: 1px solid var(--pill); border-radius: 10px; padding: 8px 12px; font: inherit; font-weight: normal; font-size: 17px; background: var(--card); color: var(--ink); }
   .namerow { display: grid; grid-template-columns: minmax(0, 2fr) minmax(0, 1fr); gap: 10px; }
-  html[data-theme="dark"] .calitem.alert, html[data-theme="dark"] .post.alert, html[data-theme="dark"] .uprow.alert { background: #3B1219; }
 
   /* ---- Lighter layout (Dec 2026): 16px+ main text, 48px touch targets, few outlines, one strong button per screen ---- */
-  .back,.round,.theme{width:48px;height:48px;border-radius:24px}
+  .back,.round{width:48px;height:48px;border-radius:24px}
   .btn2,.btnsolid,.calmenu summary,.sharebtn,.farbtn{min-height:48px}
   .search input,.postform input,.postform select{height:50px}
   .calopts a{padding:13px 14px}
@@ -230,7 +229,6 @@
   @media (max-width:340px){.money{grid-template-columns:1fr}.content.home .homegrid .tile{padding:4px 0;letter-spacing:-.01em}.calbar b{font-size:18px}}
   @media (max-width:350px){.event{flex-direction:column}.badge{flex-direction:row;gap:6px;width:auto;padding:4px 12px;align-items:center}}
   :root { --page: #FFFFFF; --soft: #F4F6F8; }
-  html[data-theme="dark"] { --soft: #1B2733; }
   .content{gap:16px}
   .top{border-bottom:0}
   .label{text-transform:none;letter-spacing:0;font-size:18px;color:var(--ink);margin-top:8px}
@@ -306,6 +304,51 @@
   .card.pad a[href^="tel:"] { display: inline-flex; align-items: center; min-height: 48px; }
   @media (max-width: 374px) { .card.calgrid { gap: 0; padding-left: 0; padding-right: 0; } }   /* day buttons stay 48px wide */
   .calmenu summary:hover { color: var(--teal-dark); }
+
+  /* Dark theme: follows the phone's setting (Google and Apple both ask for this). No in-app switch. */
+  @media (prefers-color-scheme: dark) {
+    :root { --btn:#FFCA66; --btnhover:#FFD98F; --link:#FFCA66; --teal:#FFCA66; --teal-dark:#FFD98F; --yellow:#FFCA66; --blue:#6FB7EA; --on-btn:#111111; --page:#121417; --soft:#1E2126; --card:#1E2126; --zebra:#181B1F; --ink:#F5F6F7; --body:#D5D8DD; --muted:#A9B0BA; --line:#3A3F47; --tint:#2B2A26; --pill:#5A4A1F; }
+    html { color-scheme: dark; }
+    .newshare, .bigshare { color:#fff; }
+    .btnsolid { color:#111111; }
+    .banner { background:#1E2126; }
+    .banner .sub { color:#E8F4F7; }
+    .banner .eyebrow { color:#FFCA66; }
+    .uprow.biz, .holinear { background:#33260A; }
+    .uprow.biz .ico { color:#111111; }
+    .lavbar { background:#2E2140; border-color:#5B3F80; }
+    .lavbar .bizt b, a.lavbar:not(.newbar) .lavheart { color:#D9C4F5; }
+    .lavbar .bizt small { color:#CBB7E6; }
+    .lavheart { background:var(--card); }
+    .newbar { background:#123440; border-color:#6FD0E8; }
+    .newbar .bizt b, .newbar .lavheart { color:#A5E3F2; }
+    .newbar .bizt small { color:#D3DBE3; }
+    .calmenu summary:hover { color:#FFFFFF; }
+    .chatbar { background:#10301F; }
+    .tile.holitile { background:#3B1219; border-color:#F87171; color:#FECACA; }
+    .tile.holirow .ico { color:#FCA5A5; }
+    .holilabel, .holibadge small { color:#FCA5A5; }
+    .holibadge { background:#3B1219; }
+    .holistar { background:#FDE68A; color:#7C2D12; }
+    .open { background:#431407; color:#FDBA74; }
+    .in { color:#4ADE80; }
+    .out { color:#FCA5A5; }
+    .err { background:#3B1219; border-color:#7F1D1D; color:#FECACA; }
+    .tile.hasnews .ico::after { border-color:var(--card); }
+    .calitem.alert, .post.alert, .uprow.alert { background:#3B1219; }
+    .post.alert { border-color:#F87171; }
+    .nav button { color:#A7B3BF; }
+    .nav button.on { color:#A5E3F2; }
+    .nav button.on svg { background:#1F5566; }
+    .nav button.on svg .cut { stroke:#1F5566; }
+    .rowarrow svg { color:#FCA5A5 !important; }
+    [style*="color:#B91C1C"] { color:#FCA5A5 !important; }
+    .lvl[style*="color:#111111"] { color:#FFCA66 !important; }
+    .lvl[style*="color:#7747FF"] { color:#B9A3FF !important; }
+    .lvl[style*="color:#C2410C"] { color:#FDBA74 !important; }
+    .lvl[style*="color:#1470B8"] { color:#8CC8F5 !important; }
+    .lvl[style*="color:#6B7280"] { color:#B6BDC9 !important; }
+  }
 </style>
 </head>
 <body>

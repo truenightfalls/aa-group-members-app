@@ -1,6 +1,6 @@
 # Members app for an A.A. group: setup guide
 
-This is a small phone app for your group's members. It shows your next meeting, a month calendar, phone list, service positions, events, announcements, treasury, minutes and motions. Members can send in announcements, which show once you approve them. Members open a link and type a group code. They don't need a Google account.
+This is a small phone app for your group's members. It shows your next meeting, a month calendar, phone list, current trusted servants, events, announcements, treasury, minutes and motions. Members can send in announcements, which show once you approve them. Members open a link and type a group code. They don't need a Google account.
 
 It runs free on your group's own Google account, and you update it by typing in Google Sheets. You don't need to know how to code. Plan on about an hour, plus time to type in your phone list.
 

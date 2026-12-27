@@ -334,7 +334,7 @@ function esc(s) {
 }
 
 var SCREENS = {
-  positions: { title: 'Service Positions', fn: 'getPositions', render: renderPositions },
+  positions: { title: 'Current Trusted Servants', fn: 'getPositions', render: renderPositions },
   phone: { title: 'Phone List', fn: 'getPhone', render: renderPhone },
   events: { title: 'Events', fn: 'getEvents', render: renderEvents },
   farevents: { title: 'Farther Away', fn: 'getEvents', render: renderFarEvents },
@@ -354,7 +354,7 @@ var SCREENS = {
 };
 var TABS = ['home', 'events', 'phone'];
 var TILES = ['celebrants', 'positions', 'phone', 'events', 'news', 'treasury', 'minutes', 'guide', 'motions', 'practices'];
-var TILE_NAMES = { positions: 'Service Positions', phone: 'Phone List', events: 'Events', news: 'Announcements', treasury: 'Treasury', minutes: 'Minutes', guide: 'Position Guide', motions: 'Book of Motions', practices: 'Current Practices', celebrants: 'Celebrants', business: 'Group Business', holiday: 'Holiday Alkathons', resources: 'Resources', seventh: '7th Tradition' };
+var TILE_NAMES = { positions: 'Current Trusted Servants', phone: 'Phone List', events: 'Events', news: 'Announcements', treasury: 'Treasury', minutes: 'Minutes', guide: 'Position Guide', motions: 'Book of Motions', practices: 'Current Practices', celebrants: 'Celebrants', business: 'Group Business', holiday: 'Holiday Alkathons', resources: 'Resources', seventh: '7th Tradition' };
 
 var content = document.getElementById('content');
 var mainEl = document.getElementById('main');
@@ -879,7 +879,7 @@ function applyHome(d) {
     if ('nextMeeting' in d) applyMeeting({ nextMeeting: d.nextMeeting, business: d.business });
     var bizElection = d.business && d.nextElection && d.business.date === d.nextElection;
     var electionSoon = d.nextElectionMs && d.nextElectionMs - Date.now() <= ELECTION_NOTICE_DAYS * 86400000;
-    if (electionSoon && !bizElection) out += upRow('practices', 'Elections: ' + d.nextElection, 'See Service Positions for open seats');
+    if (electionSoon && !bizElection) out += upRow('practices', 'Elections: ' + d.nextElection, 'See Current Trusted Servants for open seats');
     var n = d.latestNews;
     if (n) out += upRow('news', n['Subject'], n['Alert'] ? 'Meeting cancellation \u00B7 ' + n['About'] : 'Announced ' + String(n['Date']).replace(/, \d{4}$/, ''), { go: 'news', alert: n['Alert'] });
     b.innerHTML = out;

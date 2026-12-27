@@ -297,6 +297,7 @@
   .newbar .lavheart { color: #0E7490; }
   a.lavbar:not(.newbar) .lavheart { color: #5B2D90; }
   .tile.holirow .ico { background: none; color: #9B1C1C; }
+  .tile.holirow .rowarrow { display: flex; margin-left: auto; padding-right: 2px; }
 </style>
 </head>
 <body>
@@ -936,7 +937,7 @@ function applyMeeting(m) {
 var ELECTION_NOTICE_DAYS = 30;
 function applyHome(d) {
     var hol = document.getElementById('holi');
-    if (hol) hol.innerHTML = d.holiday ? '<button type="button" class="tile holitile holirow" data-go="holiday"><span class="ico" aria-hidden="true">' + svg('tree', 'currentColor', 26) + '</span><span>Holiday Alkathons</span></button>' : '';
+    if (hol) hol.innerHTML = d.holiday ? '<button type="button" class="tile holitile holirow" data-go="holiday"><span class="ico" aria-hidden="true">' + svg('tree', 'currentColor', 26) + '</span><span>Holiday Alkathons</span><span class="rowarrow">' + svg('chev', '#9B1C1C', 20, 2.5) + '</span></button>' : '';
     var nt = content.querySelector('.grid [data-go="news"]');
     if (nt && d.latestNews) nt.classList.add('hasnews');
     var b = document.getElementById('banner');

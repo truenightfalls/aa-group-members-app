@@ -102,9 +102,10 @@ function currentCode_() {
 // whose phones still hold the old code don't lock everyone out.
 function checkCode_(code) {
   const real = currentCode_();
-  if (!real || !CONFIG.APP_DATA_ID) return { needCode: true, error: 'The app isn\'t set up yet. Run setupApp in the script editor first.' };
+  if (!real || !CONFIG.APP_DATA_ID) return { needCode: true, keep: true, error: 'The app isn\'t set up yet. Run setupApp in the script editor first.' };
   const cache = CacheService.getScriptCache();
-  const locked = { needCode: true, error: 'Too many wrong codes were tried. Please wait an hour and try again.' };
+  const locked = { needCode: true, keep: true, error:   // keep: phones hold on to their saved code
+    'Too many wrong codes were tried. Please wait an hour and try again.' };
   const given = String(code == null ? '' : code).trim();
   if (!isDemo_() && wrongCodes_(cache).length >= CODE_MAX_FAILS) return locked;   // the demo shows its code, so it never locks
   if (!given) return { needCode: true, error: '' };
@@ -146,7 +147,15 @@ function cached_(key, fn, seconds) {
   return value;
 }
 
-function getHome_() {
+// The last full answer is kept for hours. A phone with nothing saved gets it at once, marked stale,
+// and then asks again with 'fresh'. That way logging in doesn't wait for every sheet to be read.
+const HOME_OLD_SECONDS = 21600;   // 6 hours, the longest Google allows
+function getHome_(arg) {
+  const cache = CacheService.getScriptCache();
+  if (arg !== 'fresh' && !cache.get('home')) {
+    const old = cache.get('homeOld');
+    if (old) { try { return Object.assign(JSON.parse(old), { stale: true }); } catch (e) {} }
+  }
   const home = cached_('home', function () {
     return safe_(function () {
       const p = readPositions_();
@@ -160,6 +169,7 @@ function getHome_() {
   const meet = getMeeting_();
   home.nextMeeting = meet.nextMeeting;
   home.business = meet.business;
+  try { cache.put('homeOld', JSON.stringify(home), HOME_OLD_SECONDS); } catch (e) {}
   return home;
 }
 
@@ -1072,6 +1082,6 @@ function splitBullets_(text) {
 
 // Makes every screen show fresh data right away (for example after editing a sheet).
 function refreshAppNow() {
-  CacheService.getScriptCache().removeAll(['meetEvents', 'home', 'news', 'holiday'].concat(calendarCacheKeys_()));
+  CacheService.getScriptCache().removeAll(['meetEvents', 'home', 'homeOld', 'news', 'holiday'].concat(calendarCacheKeys_()));
   console.log('Cleared. The app will read the sheets fresh on the next open.');
 }

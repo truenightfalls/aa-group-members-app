@@ -468,7 +468,7 @@ function saveCode(v) {
 var HOME_STEPS = '<div class="hsteps"><span class="hh">Save it as an app on your phone</span>' +
   '<span><b>iPhone (Safari):</b> tap <b>\u00B7\u00B7\u00B7</b> or the Share button, then <b>Add to Home Screen</b>, then <b>Add</b>.</span>' +
   '<span><b>Android (Chrome):</b> tap the <b>\u22EE</b> menu, then <b>Add to Home screen</b> (or <b>Install app</b>), then <b>Add</b>.</span>' +
-  '<span class="note">Open the new icon once and type the code there. Your phone remembers it after that. Already have an old ' + esc(SHORT_NAME) + ' icon? Delete it first.</span></div>';
+  '<span class="note">Open the new icon and type the code there. iPhones may ask for the code again after the app has been closed. Already have an old ' + esc(SHORT_NAME) + ' icon? Delete it first.</span></div>';
 function renderCode(msg) {
   ++requestId;
   current = 'code';
@@ -491,20 +491,30 @@ function renderCode(msg) {
     if (v) tryCode(v);
   });
 }
+// Asks the server for a screen's data.
+function call(fn, code, arg) {
+  return new Promise(function (ok, no) {
+    google.script.run.withSuccessHandler(ok).withFailureHandler(no).api(fn, code, arg);
+  });
+}
+var early = null;   // Home's answer, asked for while the code is still being checked
 function tryCode(v) {
   content.innerHTML = '<div class="loading"><div class="spin" aria-label="Loading"></div></div>';
   var my = ++requestId;
-  google.script.run
-    .withSuccessHandler(function (d) {
-      if (my !== requestId) return;
-      if (d && d.needCode) { saveCode(''); return renderCode(d.error || 'That code didn\'t work.'); }
-      saveCode(v);
-      go('home');
-    })
-    .withFailureHandler(function (e) {
-      if (my !== requestId) return;
-      renderCode(e && e.message);
-    }).api('getHome', v);
+  var home = call('getHome', v);
+  home.catch(function () {});   // Home deals with a failure when it uses this
+  // The meeting answer is the quickest one, so it checks the code.
+  call('getMeeting', v).then(function (m) {
+    if (my !== requestId) return;
+    if (m && m.needCode) { saveCode(''); return renderCode(m.error || 'That code didn\'t work.'); }
+    saveCode(v);
+    if (m && !m.error) saveCache('getMeeting', m);
+    early = home;
+    go('home');
+  }, function (e) {
+    if (my !== requestId) return;
+    renderCode(e && e.message);
+  });
 }
 
 function setTop(screen) {
@@ -606,6 +616,7 @@ function draw(screen) {
   google.script.run
     .withSuccessHandler(function (data) {
       if (my !== requestId) return;
+      if (data && data.keep) { if (!old) showError(data.error, screen); return; }   // locked for now: the saved code stays
       if (data && data.needCode) { saveCode(''); clearCache(); return renderCode(data.error); }
       if (!data || data.error) { if (!old) showError(data && data.error, screen); return; }
       saveCache(cfg.fn, data);
@@ -830,6 +841,7 @@ function loadCalendar(month) {
   calMonth = month;
   google.script.run.withFailureHandler(function (e) { fail(e && e.message); }).withSuccessHandler(function (d) {
     if (my !== requestId) return;
+    if (d && d.keep) return fail(d.error);
     if (d && d.needCode) { saveCode(''); clearCache(); return renderCode(d.error); }
     if (!d || d.error) return fail(d && d.error);
     calData = d;
@@ -936,6 +948,7 @@ function renderPost() {
     btn.disabled = true; btn.textContent = 'Sending'; err.hidden = true;
     google.script.run.withFailureHandler(function () { fail(); }).withSuccessHandler(function (r) {
       if (my !== requestId) return;
+      if (r && r.keep) return fail(r.error);
       if (r && r.needCode) { saveCode(''); clearCache(); return renderCode(r.error); }
       if (!r || !r.ok) return fail(r && r.error);
       content.innerHTML = '<div class="card pad" role="status"><b style="font-size:22px;color:var(--ink)">Sent for approval</b><span>' +
@@ -977,13 +990,21 @@ function renderHome() {
     applyMeeting(m);
   }).api('getMeeting', CODE);
   var noHome = function () { if (my === requestId && !old) document.getElementById('banner').innerHTML = ''; };
-  google.script.run.withFailureHandler(noHome).withSuccessHandler(function (d) {
-    if (my === requestId && d && d.needCode) { saveCode(''); clearCache(); return renderCode(d.error); }
+  var gotHome = function (d) {
+    if (my === requestId && d && d.needCode && !d.keep) { saveCode(''); clearCache(); return renderCode(d.error); }
     if (!d || d.error) return noHome();
     if (my !== requestId) return;
+    if (d.stale) {   // the server's last answer: show it, then ask for today's
+      applyHome(d);
+      old = d;
+      return call('getHome', CODE, 'fresh').then(gotHome, noHome);
+    }
     saveCache('getHome', d);
     applyHome(d);
-  }).api('getHome', CODE);
+  };
+  var ask = early || call('getHome', CODE, old ? 'fresh' : '');
+  early = null;
+  ask.then(gotHome, noHome);
 }
 function applyMeeting(m) {
   var el = document.getElementById('meet');

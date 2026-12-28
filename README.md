@@ -150,7 +150,7 @@ Before you give it to the group, open the link in a private window. You should s
 
 ## Part 6: Share it with members
 
-Give members the link and the code. The code screen shows how to save the app to an iPhone or Android home screen. Each phone remembers the code until you change it.
+Give members the link and the code. The code screen shows how to save the app to an iPhone or Android home screen. Android phones remember the code until you change it. iPhones may ask for it again after the app has been closed, because Safari clears what this kind of page saves.
 
 Members may see a line from Google saying the app was made by a Google Apps Script user. That's normal.
 

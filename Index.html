@@ -534,7 +534,7 @@ function tryCode(v) {
 function setTop(screen) {
   var top = document.getElementById('top');
   if (screen === 'home') {
-    top.innerHTML = '<img src="' + esc(LOGO) + '" alt="' + esc(SHORT_NAME) + ' logo"><div class="brand"><b>' + esc(SHORT_NAME) + ' Members</b><small>' + esc(GROUP_NAME) + (OPT.demoCode ? ' · Demo, made-up data' : '') + '</small></div>';
+    top.innerHTML = '<img src="' + esc(LOGO) + '" alt="' + esc(SHORT_NAME) + ' logo"><div class="brand"><b>' + esc(SHORT_NAME) + (GUEST || current === 'code' ? '' : ' Members') + '</b><small>' + esc(GROUP_NAME) + (OPT.demoCode ? ' · Demo, made-up data' : '') + '</small></div>';
   } else {
     top.innerHTML = (stack.length > 1 ? '<button type="button" class="back" data-back aria-label="Back">' + svg('back', '#2484C6', 20, 2.5) + '</button>' : '') + '<h1>' + esc(SCREENS[screen].title) + '</h1>';
   }
@@ -993,6 +993,7 @@ function homeTiles(keys) {
   return tileGrid(keys, keys.length === 4 ? 'grid homegrid two' : 'grid homegrid');
 }
 function renderHome() {
+  setTop('home');   // the header depends on which code is in use
   var html = '<div class="card upnext"><div id="meet" class="slot">' + (readCache('getMeeting') ? '' : HOME_SHAPE) + '</div><div id="banner" class="slot">' + (readCache('getHome') ? '' : HOME_SHAPE + HOME_SHAPE) + '</div></div>' +
     homeTiles(['celebrants', 'positions', 'news', OPT.contribute ? 'seventh' : 'guide', 'business', 'resources']) + '<div id="holi" class="slot"></div>' + newcomerBar() +
     (GUEST ? '<button type="button" class="btn2" data-member>Members: enter the member code</button>' : '');

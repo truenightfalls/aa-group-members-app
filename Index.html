@@ -287,22 +287,23 @@
   .newshare { display: flex; align-items: center; border: none; border-radius: 24px; min-height: 48px; padding: 0 18px; background: #0E7490; color: #fff; font: inherit; font-size: 15px; font-weight: 800; cursor: pointer; flex-shrink: 0; }
   .qrbox { background: #fff; text-align: center; }
   .qrbox svg { width: 100%; max-width: 260px; height: auto; display: block; margin: 8px auto 0; }
-  .content.seventh { gap: 10px; }
+  .content.seventh { gap: 10px; height: 100%; padding-bottom: 12px; }
   .content.seventh > * { flex-shrink: 0; margin: 0; }
   .content.seventh a.opensite { margin: 0; }
   .seventhhead { display: flex; flex-direction: column; text-align: center; line-height: 1.35; }
   .seventhhead b { font-size: 19px; color: var(--ink); }
   .seventh .note { text-align: center; line-height: 1.35; }
-  .card.seventhqr { display: flex; flex-direction: column; align-items: center; padding: 10px 12px; gap: 4px; line-height: 1.35; }
-  .seventhqr svg { width: auto; max-width: 100%; height: clamp(120px, calc(100vh - 500px), 220px); margin: 0; }
-  @media (max-height: 760px) {   /* shorter phones: the words sit beside the code, to save height */
-    .content.seventh { gap: 7px; padding: 8px 14px; }
+  /* The code takes whatever height is left, so it's as big as the phone allows. */
+  .content.seventh > .seventhqr { flex: 1 1 0; min-height: 0; display: flex; flex-direction: column; align-items: center; padding: 10px 12px; gap: 6px; line-height: 1.35; }
+  .seventhqr svg { flex: 1 1 0; min-height: 0; width: 100%; max-width: 340px; margin: 0; }
+  @media (max-height: 639px) {   /* short phones: the words sit beside the code, to save height */
+    .content.seventh { gap: 7px; padding: 8px 14px; height: auto; }
     .seventhhead { font-size: 15px; line-height: 1.3; }
     .seventhhead b { font-size: 17px; }
     .seventh a.opensite, .seventh .bigshare { min-height: 44px; }
     .seventh .note { font-size: 14px; line-height: 1.25; }
-    .card.seventhqr { flex-direction: row; justify-content: center; gap: 10px; padding: 4px 10px; font-size: 15px; }
-    .seventhqr svg { height: clamp(112px, calc(100vh - 500px), 170px); width: auto; aspect-ratio: 1; flex: none; }
+    .content.seventh > .seventhqr { flex: none; flex-direction: row; justify-content: center; gap: 10px; padding: 4px 10px; font-size: 15px; }
+    .seventhqr svg { flex: none; width: 112px; height: 112px; }
   }
   .bigshare { display: block; width: 100%; min-height: 52px; margin-top: 12px; border: none; border-radius: 26px; background: #0E7490; color: #fff; font: inherit; font-weight: 800; cursor: pointer; }
   a.opensite { display: flex; align-items: center; justify-content: center; min-height: 48px; box-sizing: border-box; margin-top: 10px; text-align: center; text-decoration: none; }

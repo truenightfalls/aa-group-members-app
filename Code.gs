@@ -90,8 +90,42 @@ function api(name, code, arg) {
   };
   const fn = screens[name];
   if (!fn) return { error: 'Unknown screen.' };
+  const guest = isGuest_(code);
+  if (guest && GUEST_SCREENS.indexOf(name) < 0) return { error: 'This is for members.' };
   const result = fn(arg);
-  return result;
+  return guest ? forGuest_(name, result) : result;
+}
+
+// An optional second code for people who aren't members: Script Properties > GUEST_CODE.
+// With it they get the app without Group Business, the trusted servants or the WhatsApp chat.
+// Only the screens listed here answer, so a new screen stays members-only until it's added.
+const GUEST_SCREENS = ['getHome', 'getMeeting', 'getPhone', 'getCelebrants', 'getEvents', 'getNews',
+  'getHoliday', 'getSeventh', 'getCalendar'];
+
+function guestCode_() {
+  return String(PropertiesService.getScriptProperties().getProperty('GUEST_CODE') || '').trim();
+}
+
+// Call only after checkCode_ has passed. If both codes are the same, it counts as the member code.
+function isGuest_(code) {
+  return String(code == null ? '' : code).trim() !== currentCode_();
+}
+
+// Takes the members-only details out of an answer before it leaves the server.
+function forGuest_(name, data) {
+  if (!data || data.error) return data;
+  const out = Object.assign({}, data, { guest: true });
+  if (name === 'getHome' || name === 'getMeeting') out.business = null;
+  if (name === 'getHome') {
+    delete out.nextElection;
+    delete out.nextElectionMs;
+    delete out.quarterLabel;
+  }
+  if (name === 'getPhone') out.chat = '';
+  if (name === 'getCalendar') {
+    out.items = data.items.filter(function (x) { return x.kind !== 'business' && x.kind !== 'elections'; });
+  }
+  return out;
 }
 
 function currentCode_() {
@@ -109,7 +143,7 @@ function checkCode_(code) {
   const given = String(code == null ? '' : code).trim();
   if (!isDemo_() && wrongCodes_(cache).length >= CODE_MAX_FAILS) return locked;   // the demo shows its code, so it never locks
   if (!given) return { needCode: true, error: '' };
-  if (given === real) return null;
+  if (given === real || given === guestCode_()) return null;
   // One at a time, so a burst of guesses can't slip past the count.
   const lock = LockService.getScriptLock();
   if (!lock.tryLock(5000)) return locked;

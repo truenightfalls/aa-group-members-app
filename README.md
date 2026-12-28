@@ -165,7 +165,7 @@ Members may see a line from Google saying the app was made by a Google Apps Scri
 **Day to day.** Type in the sheets. Most changes show right away. Announcements can take 1 minute, positions on the home screen and holiday events 5, and meeting times 15. To skip the wait, run **refreshAppNow** from Code.gs.
 
 ### Approving announcements
-Anyone with the group code can send an announcement from the Announcements screen: a meeting cancellation, a meeting change, a new event or a general note. It shows their first name and last initial. Nobody sees it until you approve it.
+Anyone with the group code (the member code, not GUEST_CODE) can send an announcement from the Announcements screen: a meeting cancellation, a meeting change, a new event or a general note. It shows their first name and last initial. Nobody sees it until you approve it.
 
 1. Open the **App Data** sheet and click the **Member Posts** tab.
 2. Read the post. In the **Status** column, choose **Approved** or **Rejected**. You can fix the wording first.
@@ -179,6 +179,14 @@ The app holds up to 20 waiting posts and accepts up to 10 an hour.
 1. Open your project, click the gear (**Project Settings**), and scroll to **Script Properties**.
 2. Click **Edit script properties**, change the value next to **APP_CODE**, and save. Use at least 6 digits, up to 12.
 3. Everyone types the new code the next time they open the app. Leave the other properties alone.
+
+### A second code for people who aren't members
+This is optional. Someone who types it gets the app without Group Business (and the screens inside it), the current trusted servants, business meeting and election dates, the WhatsApp chat and the button for sending announcements. They **do** still see everything else, including the phone list, celebrants, announcements and the contribution link, so only give it to people you're comfortable showing those to.
+
+1. In **Script Properties**, click **Add script property**.
+2. Name it **GUEST_CODE** and enter a number of 6 to 12 digits that's different from APP_CODE, then save.
+
+To turn it off, delete GUEST_CODE. A phone using it goes back to the code screen. Members who typed it by mistake can tap **Members: enter the member code** at the bottom of Home.
 
 **Change a setting.** Edit Settings.gs, save, then click **Deploy**, **Manage deployments**, the pencil, set **Version** to **New version**, and click **Deploy**. Don't choose New deployment, because that makes a different link.
 

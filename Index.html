@@ -141,6 +141,8 @@
   .home .homegrid { flex-shrink: 0; }
   .home .homegrid .tile { aspect-ratio: 1; min-height: 0; }
   @media (min-width: 500px) { .home .homegrid .tile { aspect-ratio: auto; height: 124px; } }
+  .home .homegrid.two { grid-template-columns: repeat(2, minmax(0, 1fr)); }   /* four tiles make two even rows */
+  .home .homegrid.two .tile { aspect-ratio: auto; height: 124px; }
   .home .tile.holirow { min-height: 56px; }
   @media (max-width: 340px) { .content.home .homegrid .tile { font-size: 14px; padding: 4px 2px; } }
   @media (max-width: 300px) { .home .homegrid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
@@ -491,6 +493,15 @@ function renderCode(msg) {
     if (v) tryCode(v);
   });
 }
+// Someone using the guest code isn't a member. The server leaves out what they shouldn't get;
+// this only hides the buttons that would lead there.
+var GUEST = false;
+try { GUEST = localStorage.getItem('membersAppGuest') === '1'; } catch (e) {}
+var MEMBER_SCREENS = { positions: 1, business: 1, guide: 1, treasury: 1, minutes: 1, motions: 1, practices: 1, whatsapp: 1, post: 1 };
+function setGuest(v) {
+  GUEST = !!v;
+  try { if (GUEST) localStorage.setItem('membersAppGuest', '1'); else localStorage.removeItem('membersAppGuest'); } catch (e) {}
+}
 // Asks the server for a screen's data.
 function call(fn, code, arg) {
   return new Promise(function (ok, no) {
@@ -508,6 +519,8 @@ function tryCode(v) {
     if (my !== requestId) return;
     if (m && m.needCode) { saveCode(''); return renderCode(m.error || 'That code didn\'t work.'); }
     saveCode(v);
+    clearCache();
+    setGuest(m && m.guest);
     if (m && !m.error) saveCache('getMeeting', m);
     early = home;
     go('home');
@@ -552,6 +565,7 @@ var seen = {};
 // how: 'push' slides a screen in, 'tab' switches tabs, anything else just draws it.
 function go(screen, how) {
   if (!CODE) return renderCode();
+  if (GUEST && MEMBER_SCREENS[screen]) return;
   endMove();
   var ghost = null;
   if (how === 'push' || how === 'tab') ghost = snapshot();
@@ -762,6 +776,7 @@ document.addEventListener('click', function (e) {
     return go(to, to === current ? '' : 'push');   // the same screen is a "Try again"
   }
   if (e.target.closest('[data-back]')) return goBack();
+  if (e.target.closest('[data-member]')) { saveCode(''); setGuest(false); clearCache(); return renderCode(); }
   t = e.target.closest('[data-tab]');
   if (t) return goTab(t.getAttribute('data-tab'));
   t = e.target.closest('[data-share]');
@@ -971,9 +986,15 @@ function upRow(icon, title, sub, more) {
   return '<' + tag + ' class="uprow' + (more && more.biz ? ' biz' : '') + (more && more.alert ? ' alert' : '') + '"><span class="ico">' + svg(icon, more && more.alert ? '#FFFFFF' : more && more.biz ? '#111111' : '', 20) + '</span>' +
     '<span class="bizt"><b>' + esc(title) + '</b><small>' + esc(sub) + '</small></span>' + (more && more.go ? svg('chev', '#2484C6', 18, 2.5) : '') + '</' + tag.split(' ')[0] + '>';
 }
+// Guests see only the tiles they can open.
+function homeTiles(keys) {
+  if (GUEST) keys = keys.filter(function (k) { return !MEMBER_SCREENS[k]; });
+  return tileGrid(keys, keys.length === 4 ? 'grid homegrid two' : 'grid homegrid');
+}
 function renderHome() {
   var html = '<div class="card upnext"><div id="meet" class="slot">' + (readCache('getMeeting') ? '' : HOME_SHAPE) + '</div><div id="banner" class="slot">' + (readCache('getHome') ? '' : HOME_SHAPE + HOME_SHAPE) + '</div></div>' +
-    tileGrid(['celebrants', 'positions', 'news', OPT.contribute ? 'seventh' : 'guide', 'business', 'resources'], 'grid homegrid') + '<div id="holi" class="slot"></div>' + newcomerBar();
+    homeTiles(['celebrants', 'positions', 'news', OPT.contribute ? 'seventh' : 'guide', 'business', 'resources']) + '<div id="holi" class="slot"></div>' + newcomerBar() +
+    (GUEST ? '<button type="button" class="btn2" data-member>Members: enter the member code</button>' : '');
   content.innerHTML = html;
   var my = ++requestId;
   var oldMeet = readCache('getMeeting');
@@ -986,6 +1007,7 @@ function renderHome() {
   google.script.run.withFailureHandler(noMeeting).withSuccessHandler(function (m) {
     if (!m || m.error || m.needCode) return noMeeting();
     if (my !== requestId) return;
+    if (!!m.guest !== GUEST) { setGuest(m.guest); clearCache(); return renderHome(); }
     saveCache('getMeeting', m);
     applyMeeting(m);
   }).api('getMeeting', CODE);
@@ -994,6 +1016,7 @@ function renderHome() {
     if (my === requestId && d && d.needCode && !d.keep) { saveCode(''); clearCache(); return renderCode(d.error); }
     if (!d || d.error) return noHome();
     if (my !== requestId) return;
+    if (!!d.guest !== GUEST) { setGuest(d.guest); clearCache(); return renderHome(); }
     if (d.stale) {   // the server's last answer: show it, then ask for today's
       applyHome(d);
       old = d;
@@ -1137,7 +1160,7 @@ function renderPhone(d) {
   chatUrl = d.chat || '';
   content.innerHTML = chatBar() + '<label class="search">Search by name<input type="search" id="q" placeholder="Type a name" autocomplete="off"></label>' +
     '<div class="card list" id="plist"></div>' +
-    '<div class="note">Members only. Please keep these numbers within the group.' + (d.updated ? ' Updated ' + esc(d.updated) + '.' : '') + '</div>';
+    '<div class="note">' + (GUEST ? 'Please keep these numbers private.' : 'Members only. Please keep these numbers within the group.') + (d.updated ? ' Updated ' + esc(d.updated) + '.' : '') + '</div>';
   document.getElementById('q').addEventListener('input', function () { drawPeople(this.value); });
   drawPeople('');
 }
@@ -1293,7 +1316,7 @@ function textEvent(btn, text) {
 // ---------- Announcements ----------
 function renderNews(d) {
   var items = d.items || [];
-  var html = '<button type="button" class="btnsolid" data-go="post" style="border:0;cursor:pointer;font-family:inherit">Send an announcement</button>';
+  var html = GUEST ? '' : '<button type="button" class="btnsolid" data-go="post" style="border:0;cursor:pointer;font-family:inherit">Send an announcement</button>';
   if (!items.length) html += '<div class="card pad">No announcements right now.</div>';
   items.forEach(function (n) {
     html += '<div class="card pad post' + (n['Alert'] ? ' alert' : '') + '">' +

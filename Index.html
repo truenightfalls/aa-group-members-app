@@ -1424,9 +1424,11 @@ function renderSeventh(d) {
   var url = d.link, isVenmo = /venmo\.com/i.test(url), name = isVenmo ? 'Venmo' : 'the payment page';
   content.innerHTML = '<div class="card pad" style="gap:12px"><b style="font-size:22px;line-height:1.3;color:var(--ink)">Our group is self-supporting</b>' +
     '<span>Contributions from members cover our rent, coffee and literature. Give what you can. If you can\'t right now, keep coming back.</span></div>' +
+    '<div class="label">Pay from your phone</div>' +
+    '<a class="btnsolid opensite" href="' + esc(url) + '" target="_blank" rel="noopener">' + (isVenmo ? 'Pay with Venmo' : 'Open the payment page') + ' on this phone</a>' +
+    '<div class="label">Share with someone else</div>' +
     '<div class="card pad qrbox">To share, ask the person to scan this QR code. It opens ' + name + '.' + qrSvg(url, isVenmo).replace('the newcomer page', name) + '</div>' +
     '<button type="button" class="bigshare" data-share="' + esc('For our members, the group contribution link:\n' + url) + '"><span>Share the link</span></button>' +
-    '<a class="btn2 opensite" href="' + esc(url) + '" target="_blank" rel="noopener">Open ' + name + ' on this phone</a>' +
     (OPT.demoCode ? '<div class="note" style="text-align:center">In a real app this is the group\'s own payment link. The demo code only opens Venmo\'s front page.</div>' : '') + ANON_;
 }
 

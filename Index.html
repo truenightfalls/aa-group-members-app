@@ -279,9 +279,10 @@
   /* Newcomer Packet: a row on Home, and a screen with a QR code to show in person. */
   .newbar { background: #E8F4F8; border-color: #0E7490; }
   .newbar .newlink { display: flex; align-items: center; gap: 12px; flex: 1; min-width: 0; min-height: 44px; text-decoration: none; }
+  button.newbar { width: 100%; font: inherit; text-align: left; cursor: pointer; border: 0; }
   .newbar .bizt b { color: #0B5566; }
   .newbar .bizt small { color: #44606B; }
-  .newshare { border: none; border-radius: 24px; min-height: 48px; padding: 0 18px; background: #0E7490; color: #fff; font: inherit; font-size: 15px; font-weight: 800; cursor: pointer; flex-shrink: 0; }
+  .newshare { display: flex; align-items: center; border: none; border-radius: 24px; min-height: 48px; padding: 0 18px; background: #0E7490; color: #fff; font: inherit; font-size: 15px; font-weight: 800; cursor: pointer; flex-shrink: 0; }
   .qrbox { background: #fff; text-align: center; }
   .qrbox svg { width: 100%; max-width: 260px; height: auto; display: block; margin: 8px auto 0; }
   .bigshare { display: block; width: 100%; min-height: 52px; margin-top: 12px; border: none; border-radius: 26px; background: #0E7490; color: #fff; font: inherit; font-weight: 800; cursor: pointer; }
@@ -772,9 +773,9 @@ function qrSvg(text) {
 function newcomerBar() {
   var url = newcomerUrl();
   if (!url) return '';
-  return '<div class="lavbar newbar"><a class="newlink" href="' + esc(url) + '" target="_blank" rel="noopener"><span class="lavheart" aria-hidden="true">' + svg('newcomer', 'currentColor', 28) + '</span>' +
-    '<span class="bizt"><b>Newcomer Packet</b><small>For someone new to A.A.</small></span></a>' +
-    '<button type="button" class="newshare" data-go="newcomer">Share</button></div>';
+  return '<button type="button" class="lavbar newbar" data-go="newcomer"><span class="newlink"><span class="lavheart" aria-hidden="true">' + svg('newcomer', 'currentColor', 28) + '</span>' +
+    '<span class="bizt"><b>Newcomer Packet</b><small>For someone new to A.A.</small></span></span>' +
+    '<span class="newshare">Share</span></button>';
 }
 function renderNewcomer() {
   var url = newcomerUrl();

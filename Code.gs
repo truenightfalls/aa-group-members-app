@@ -57,7 +57,8 @@ function doGet(e) {
     intergroupName: SETTINGS.INTERGROUP_NAME, intergroupPhone: SETTINGS.INTERGROUP_PHONE, intergroupSite: SETTINGS.INTERGROUP_WEBSITE,
     site: SETTINGS.GROUP_WEBSITE, newcomer: SETTINGS.NEWCOMER_LINK, professionals: SETTINGS.PROFESSIONALS_LINK,
     contribute: !!SETTINGS.CONTRIBUTION_LINK, timeZone: CONFIG.TIME_ZONE, pullEvents: SETTINGS.PULL_NNJAA_EVENTS,
-    demoCode: isDemo_() ? currentCode_() : ''
+    demoCode: isDemo_() ? currentCode_() : '',
+    demoGuestCode: isDemo_() ? guestCode_() : ''
   });
   t.groupName = CONFIG.GROUP_NAME;
   t.shortName = CONFIG.SHORT_NAME;

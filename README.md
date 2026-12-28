@@ -2,6 +2,8 @@
 
 This is a small phone app for your group's members. It shows your next meeting, a month calendar, phone list, current trusted servants, events, announcements, treasury, minutes and motions. Members can send in announcements, which show once you approve them. Members open a link and type a group code. They don't need a Google account.
 
+You can also give people who aren't members [a second code](#a-second-code-for-people-who-arent-members), which shows them the app without the group's business.
+
 It runs free on your group's own Google account, and you update it by typing in Google Sheets. You don't need to know how to code. Plan on about an hour, plus time to type in your phone list.
 
 This was made by A.A. members to share with other groups. It is not an official A.A. product. Take it to your group conscience before you put anyone's information in it.
@@ -31,6 +33,7 @@ Please read this part first and share it with your group.
 - **Ask before you add anyone.** Each person decides whether to be listed, and what to show.
 - **First name and last initial only**, everywhere: the phone list, positions, minutes and motions.
 - **Anyone with the link and the code can see everything in the app.** That includes phone numbers and sobriety dates, if you add them. Give out the code at the meeting or directly to members. Never put it on a flyer, website or public page.
+- **A second code for non-members still opens the phone list.** If you turn it on, treat it with care too. [What it shows](#a-second-code-for-people-who-arent-members)
 - **Change the code on a schedule**, such as every quarter, and whenever it gets out. [Here's how](#change-the-group-code).
 - **Never share the App Data sheet by link.** The phone list is in it. Setup keeps every sheet private, so only your group's Google account can open them. If a helper needs to edit one, share it with that person's email address only.
 - **Protect the Google account.** Use a strong password and turn on 2-Step Verification. Agree on which two trusted servants hold the login, and change the password when they rotate out.
@@ -185,6 +188,10 @@ This is optional. Someone who types it gets the app without Group Business (and 
 
 1. In **Script Properties**, click **Add script property**.
 2. Name it **GUEST_CODE** and enter a number of 6 to 12 digits that's different from APP_CODE, then save.
+
+Use a number that's hard to guess, not 1234 or a year. Ten wrong tries lock the app for an hour, but a short or common number can still be guessed. If you print it on a flyer, anyone who sees the flyer can open the phone list.
+
+**Updating an older copy.** Paste the new Code.gs and Index.html over the old ones, then deploy a new version as described under **Get a newer version of the app**.
 
 To turn it off, delete GUEST_CODE. A phone using it goes back to the code screen. Members who typed it by mistake can tap **Members: enter the member code** at the bottom of Home.
 

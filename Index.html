@@ -482,6 +482,7 @@ function renderCode(msg) {
     '<b style="font-size:22px;color:var(--ink)">Enter the group code</b>' +
     '<span class="note">Ask for the code at the meeting. It changes from time to time.</span>' +
     (OPT.demoCode ? '<span class="chip" style="align-self:flex-start;font-size:15px">Demo code: ' + esc(OPT.demoCode) + '</span>' : '') +
+    (OPT.demoGuestCode ? '<span class="chip" style="align-self:flex-start;font-size:15px">Non-member code: ' + esc(OPT.demoGuestCode) + '</span>' : '') +
     '<form id="codeform" style="display:flex;flex-direction:column;gap:12px">' +
     '<label for="codein" class="note" style="font-weight:bold">Group code</label>' +
     '<input id="codein" class="codein" type="text" inputmode="numeric" autocomplete="off" maxlength="12">' +

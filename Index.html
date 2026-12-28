@@ -960,7 +960,7 @@ function upRow(icon, title, sub, more) {
 }
 function renderHome() {
   var html = '<div class="card upnext"><div id="meet" class="slot">' + (readCache('getMeeting') ? '' : HOME_SHAPE) + '</div><div id="banner" class="slot">' + (readCache('getHome') ? '' : HOME_SHAPE + HOME_SHAPE) + '</div></div>' +
-    tileGrid(['celebrants', 'positions', 'news', OPT.contribute ? 'seventh' : 'guide', 'business', 'resources'], 'grid homegrid') + newcomerBar() + '<div id="holi" class="slot"></div>';
+    tileGrid(['celebrants', 'positions', 'news', OPT.contribute ? 'seventh' : 'guide', 'business', 'resources'], 'grid homegrid') + '<div id="holi" class="slot"></div>' + newcomerBar();
   content.innerHTML = html;
   var my = ++requestId;
   var oldMeet = readCache('getMeeting');

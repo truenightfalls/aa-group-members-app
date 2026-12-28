@@ -287,6 +287,23 @@
   .newshare { display: flex; align-items: center; border: none; border-radius: 24px; min-height: 48px; padding: 0 18px; background: #0E7490; color: #fff; font: inherit; font-size: 15px; font-weight: 800; cursor: pointer; flex-shrink: 0; }
   .qrbox { background: #fff; text-align: center; }
   .qrbox svg { width: 100%; max-width: 260px; height: auto; display: block; margin: 8px auto 0; }
+  .content.seventh { gap: 10px; }
+  .content.seventh > * { flex-shrink: 0; margin: 0; }
+  .content.seventh a.opensite { margin: 0; }
+  .seventhhead { display: flex; flex-direction: column; text-align: center; line-height: 1.35; }
+  .seventhhead b { font-size: 19px; color: var(--ink); }
+  .seventh .note { text-align: center; line-height: 1.35; }
+  .card.seventhqr { display: flex; flex-direction: column; align-items: center; padding: 10px 12px; gap: 4px; line-height: 1.35; }
+  .seventhqr svg { width: auto; max-width: 100%; height: clamp(120px, calc(100vh - 500px), 220px); margin: 0; }
+  @media (max-height: 760px) {   /* shorter phones: the words sit beside the code, to save height */
+    .content.seventh { gap: 7px; padding: 8px 14px; }
+    .seventhhead { font-size: 15px; line-height: 1.3; }
+    .seventhhead b { display: none; }   /* the paragraph says it */
+    .seventh a.opensite, .seventh .bigshare { min-height: 44px; }
+    .seventh .note { font-size: 14px; line-height: 1.25; }
+    .card.seventhqr { flex-direction: row; justify-content: center; gap: 10px; padding: 4px 10px; font-size: 15px; }
+    .seventhqr svg { height: clamp(112px, calc(100vh - 500px), 170px); width: auto; aspect-ratio: 1; flex: none; }
+  }
   .bigshare { display: block; width: 100%; min-height: 52px; margin-top: 12px; border: none; border-radius: 26px; background: #0E7490; color: #fff; font: inherit; font-weight: 800; cursor: pointer; }
   a.opensite { display: flex; align-items: center; justify-content: center; min-height: 48px; box-sizing: border-box; margin-top: 10px; text-align: center; text-decoration: none; }
   /* The newcomer row and Home icons carry their own styles, so they don't depend on any other row. */
@@ -1419,17 +1436,15 @@ function renderBusiness() {
 // ---------- 7th Tradition ----------
 // The link comes from CONTRIBUTION_LINK in Settings.gs.
 // For Venmo use a venmo.com/u/NAME link: phones open those in the Venmo app.
-var ANON_ = '<div class="hsteps"><span class="hh">Keep it anonymous</span><span>If the payment app allows it, set the payment to <b>Private</b>, and leave A.A. out of the note.</span></div>';
 function renderSeventh(d) {
   var url = d.link, isVenmo = /venmo\.com/i.test(url), name = isVenmo ? 'Venmo' : 'the payment page';
-  content.innerHTML = '<div class="card pad" style="gap:12px"><b style="font-size:22px;line-height:1.3;color:var(--ink)">Our group is self-supporting</b>' +
-    '<span>Contributions from members cover our rent, coffee and literature. Give what you can. If you can\'t right now, keep coming back.</span></div>' +
-    '<div class="label">Pay from your phone</div>' +
+  // Everything fits on one screen, so nothing here gets long. See .seventh in the styles.
+  content.className = 'content seventh';
+  content.innerHTML = '<div class="seventhhead"><b>Our group is self-supporting</b><span>We accept contributions from A.A. members only. They cover our rent, coffee and literature. Give what you can. If you can\'t right now, keep coming back.</span></div>' +
     '<a class="btnsolid opensite" href="' + esc(url) + '" target="_blank" rel="noopener">' + (isVenmo ? 'Pay with Venmo' : 'Open the payment page') + ' on this phone</a>' +
-    '<div class="label">Share with someone else</div>' +
-    '<div class="card pad qrbox">To share, ask the person to scan this QR code. It opens ' + name + '.' + qrSvg(url, isVenmo).replace('the newcomer page', name) + '</div>' +
+    '<div class="card pad qrbox seventhqr"><span>To share, ask the person to scan this QR code.</span>' + qrSvg(url, isVenmo).replace('the newcomer page', name) + '</div>' +
     '<button type="button" class="bigshare" data-share="' + esc('For our members, the group contribution link:\n' + url) + '"><span>Share the link</span></button>' +
-    (OPT.demoCode ? '<div class="note" style="text-align:center">In a real app this is the group\'s own payment link. The demo code only opens Venmo\'s front page.</div>' : '') + ANON_;
+    '<div class="note">' + (OPT.demoCode ? 'Demo: the code only opens Venmo\'s front page. ' : '') + 'Set the payment to <b>Private</b> and leave A.A. out of the note.</div>';
 }
 
 // ---------- Celebrants ----------

@@ -159,7 +159,7 @@ Members may see a line from Google saying the app was made by a Google Apps Scri
 
 **WhatsApp chat.** To share a group chat, paste its invite link into WHATSAPP_LINK in Settings.gs. It shows at the top of Phone List with a QR code and a Share button, only after the group code. Anyone who gets the link can ask to join, so turn on member approval in WhatsApp. If you're updating an older copy, paste the new Code.gs and Index.html and add that line to Settings.gs.
 
-**7th Tradition button.** Fill in CONTRIBUTION_LINK in Settings.gs. The 7th Tradition screen starts with a button to pay from your own phone. Below it, **Share with someone else** has a QR code another member can scan and **Share the link**. A venmo.com link also shows the Venmo mark in the code.
+**7th Tradition button.** Fill in CONTRIBUTION_LINK in Settings.gs. The 7th Tradition screen fits on one phone screen: a note that contributions come from A.A. members only, a button to pay from your own phone, a QR code another member can scan, and **Share the link**. A venmo.com link also shows the Venmo mark in the code.
 
 **Newcomer Packet button.** Fill in NEWCOMER_LINK (or GROUP_WEBSITE) in Settings.gs and the home screen shows a Newcomer Packet row. Tapping anywhere on the row shows a QR code a newcomer can scan from your phone, a button to send them the link, and **Read the Newcomer Packet** to open it yourself (**Open our website** if you only filled in GROUP_WEBSITE). For someone using the non-member code, that button comes first. They never get the app's link or code.
 

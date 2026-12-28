@@ -440,7 +440,6 @@ var SCREENS = {
   holiday: { title: 'Holiday Alkathons', fn: 'getHoliday', render: renderHoliday },
   resources: { title: 'Resources', local: true, render: renderResources },
   seventh: { title: '7th Tradition', fn: 'getSeventh', render: renderSeventh },
-  venmo: { title: 'Contribute', fn: 'getSeventh', render: renderVenmo },
   calendar: { title: 'Calendar', local: true, render: renderCalendar },
   whatsapp: { title: 'WhatsApp Chat', local: true, render: renderWhatsApp },
   newcomer: { title: 'Newcomer Packet', local: true, render: renderNewcomer },
@@ -1373,19 +1372,14 @@ function renderBusiness() {
 // The link comes from CONTRIBUTION_LINK in Settings.gs.
 // For Venmo use a venmo.com/u/NAME link: phones open those in the Venmo app.
 var ANON_ = '<div class="hsteps"><span class="hh">Keep it anonymous</span><span>If the payment app allows it, set the payment to <b>Private</b>, and leave A.A. out of the note.</span></div>';
-function renderVenmo(d) {
+function renderSeventh(d) {
   var url = d.link, isVenmo = /venmo\.com/i.test(url), name = isVenmo ? 'Venmo' : 'the payment page';
-  content.innerHTML = '<div class="card pad qrbox">Point a phone camera at this to open ' + name + qrSvg(url, isVenmo).replace('the newcomer page', name) + '</div>' +
+  content.innerHTML = '<div class="card pad" style="gap:12px"><b style="font-size:22px;line-height:1.3;color:var(--ink)">Our group is self-supporting</b>' +
+    '<span>Contributions from members cover our rent, coffee and literature. Give what you can. If you can\'t right now, keep coming back.</span></div>' +
+    '<div class="card pad qrbox">Point a phone camera at this to open ' + name + qrSvg(url, isVenmo).replace('the newcomer page', name) + '</div>' +
     '<button type="button" class="bigshare" data-share="' + esc('For our members, the group contribution link:\n' + url) + '"><span>Share the link</span></button>' +
     '<a class="btn2 opensite" href="' + esc(url) + '" target="_blank" rel="noopener">Open ' + name + ' on this phone</a>' +
-    (OPT.demoCode ? '<div class="note" style="text-align:center">The demo code only opens Venmo\'s front page.</div>' : '') + ANON_;
-}
-function renderSeventh(d) {
-  content.innerHTML = '<div class="card pad" style="gap:12px"><b style="font-size:22px;line-height:1.3;color:var(--ink)">Our group is self-supporting</b>' +
-    '<span>Contributions from members cover our rent, coffee and literature. Give what you can. If you can\'t right now, keep coming back.</span>' +
-    '<button type="button" class="btnsolid" data-go="venmo" style="border:0;width:100%;cursor:pointer;font-family:inherit">' + (/venmo\.com/i.test(d.link) ? 'Venmo' : 'Contribute online') + '</button>' +
-    (OPT.demoCode ? '<span class="note">In a real app this opens the group\'s own payment link. The demo only opens Venmo\'s front page.</span>' : '') + '</div>' +
-    ANON_;
+    (OPT.demoCode ? '<div class="note" style="text-align:center">In a real app this is the group\'s own payment link. The demo code only opens Venmo\'s front page.</div>' : '') + ANON_;
 }
 
 // ---------- Celebrants ----------

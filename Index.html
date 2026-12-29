@@ -420,6 +420,13 @@
   .resgroup .row { padding: 12px 14px; }
   .resgroup .row > svg { flex-shrink: 0; }
   .resgroup .row:focus-visible { outline-offset: -3px; }
+  .seatbar { display: flex; flex-shrink: 0; align-items: center; justify-content: space-between; gap: 12px; }
+  .seatbar select { min-height: 48px; border: 1px solid var(--pill); border-radius: 10px; padding: 0 8px; background: var(--card); color: var(--ink); font-family: inherit; font-size: 16px; font-weight: bold; }
+  .findrow { display: flex; flex-shrink: 0; align-items: flex-end; gap: 12px; }
+  .findrow .search { flex: 1; min-width: 0; }
+  .findrow .search input { width: 100%; min-width: 0; min-height: 48px; box-sizing: border-box; }
+  .check { display: flex; align-items: center; gap: 8px; min-height: 48px; font-size: 15px; font-weight: bold; color: var(--ink); white-space: nowrap; cursor: pointer; }
+  .check input { width: 22px; height: 22px; margin: 0; accent-color: var(--btn); }
 </style>
 </head>
 <body>
@@ -1239,31 +1246,55 @@ function positionRows(list) {
       esc([p.term, p.sobriety ? p.sobriety + ' sobriety suggested' : ''].filter(Boolean).join(' · ')) + '</span></div>' + right + '</div>';
   }).join('') + '</div>';
 }
+var seatFilter = 'all';   // Current Trusted Servants: all, open or filled seats
 function renderPositions(d) {
-  var html = '<div class="note">' + esc(d.quarterLabel) + (d.nextElection ? '<br>Next election: ' + esc(d.nextElection) + '.' : '') + '</div>';
-  if (d.yearly.length) html += '<div class="label">Yearly positions</div>' + positionRows(d.yearly);
-  if (d.quarterly.length) html += '<div class="label">This quarter</div>' + positionRows(d.quarterly);
-  if (d.other.length) html += '<div class="label">Committee liaisons</div>' + positionRows(d.other);
+  var seats = d.yearly.concat(d.quarterly, d.other);
+  var open = seats.filter(function (p) { return p.open; }).length;
+  var pick = function (list) { return seatFilter === 'all' ? list : list.filter(function (p) { return p.open === (seatFilter === 'open'); }); };
+  var html = '<div class="seatbar"><div class="note">' + esc(d.quarterLabel) + (d.nextElection ? '<br>Next election: ' + esc(d.nextElection) + '.' : '') + '</div>' +
+    '<select id="seats" aria-label="Show seats">' +
+    [['all', 'All seats'], ['open', 'Open (' + open + ')'], ['filled', 'Filled (' + (seats.length - open) + ')']].map(function (f) {
+      return '<option value="' + f[0] + '"' + (seatFilter === f[0] ? ' selected' : '') + '>' + f[1] + '</option>';
+    }).join('') + '</select></div>';
+  [['Yearly positions', d.yearly], ['This quarter', d.quarterly], ['Committee liaisons', d.other]].forEach(function (g) {
+    var list = pick(g[1]);
+    if (list.length) html += '<div class="label">' + g[0] + '</div>' + positionRows(list);
+  });
+  if (!pick(seats).length) html += '<div class="note" role="status">' + (seatFilter === 'open' ? 'No open seats right now.' : seatFilter === 'filled' ? 'No seats are filled yet.' : 'No positions listed.') + '</div>';
   html += '<button type="button" class="btn2" data-go="guide">What does each position do?</button>';
   content.innerHTML = html;
+  document.getElementById('seats').addEventListener('change', function () {
+    seatFilter = this.value;
+    renderPositions(d);
+    document.getElementById('seats').focus({ preventScroll: true });
+  });
 }
 
 // ---------- Phone list ----------
 var people = [];
+var sponsorsOnly = false;
 function renderPhone(d) {
   people = d.people || [];
   chatUrl = d.chat || '';
-  content.innerHTML = chatBar() + '<label class="search">Search by name<input type="search" id="q" placeholder="Type a name" autocomplete="off"></label>' +
+  content.innerHTML = chatBar() + '<div class="findrow"><label class="search">Search by name<input type="search" id="q" placeholder="Type a name" autocomplete="off"></label>' +
+    '<label class="check"><input type="checkbox" id="spon"' + (sponsorsOnly ? ' checked' : '') + '>Can sponsor</label></div>' +
     '<div class="card list" id="plist"></div>' +
     '<div class="note">' + (GUEST ? 'Please keep these numbers private.' : 'Members only. Please keep these numbers within the group.') + (d.updated ? ' Updated ' + esc(d.updated) + '.' : '') + '</div>';
   document.getElementById('q').addEventListener('input', function () { drawPeople(this.value); });
+  document.getElementById('spon').addEventListener('change', function () {
+    sponsorsOnly = this.checked;
+    drawPeople(document.getElementById('q').value);
+  });
   drawPeople('');
 }
 function drawPeople(q) {
   q = (q || '').trim().toLowerCase();
-  var list = q ? people.filter(function (p) { return p.name.toLowerCase().indexOf(q) >= 0; }) : people;
+  var list = people.filter(function (p) { return (!sponsorsOnly || p.canSponsor) && (!q || p.name.toLowerCase().indexOf(q) >= 0); });
   var el = document.getElementById('plist');
-  if (!list.length) { el.innerHTML = '<div class="row"><span class="note">' + (q ? 'No one matches "' + esc(q) + '".' : 'No one is on the list yet.') + '</span></div>'; return; }
+  if (!list.length) {
+    var none = !q ? (sponsorsOnly ? 'No one is marked available to sponsor right now.' : 'No names yet.') : 'No one' + (sponsorsOnly ? ' available to sponsor' : '') + ' matches "' + esc(q) + '".';
+    el.innerHTML = '<div class="row"><span class="note" role="status">' + none + '</span></div>'; return;
+  }
   el.innerHTML = list.map(function (p) {
     return '<div class="person"><div class="main"><span style="font-size:17px;font-weight:bold;color:var(--ink)">' + esc(p.name) +
       (p.pronouns ? ' <span style="font-weight:normal;font-size:14px;color:var(--muted)">' + esc(p.pronouns) + '</span>' : '') + '</span>' +

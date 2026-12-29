@@ -388,6 +388,8 @@
   .home.tight .half .lavheart { width: 24px; height: 24px; }
   @media (prefers-color-scheme: dark) { .half.n > a { background:#123440; color:#A5E3F2; } .half.l > a { background:#2E2140; color:#D9C4F5; } .half.n .mini { color:#A5E3F2; } .half.l .mini { color:#D9C4F5; } }
   .codewrap { position: relative; }
+  /* Dots from the first keystroke: a password box briefly shows each digit on phones. */
+  .codein.masked { -webkit-text-security: disc; }
   .codewrap .codein { padding-left: 56px; padding-right: 56px; }
   .eye { position: absolute; top: 50%; right: 4px; transform: translateY(-50%); width: 48px; height: 48px; border: 0; background: none; padding: 0; color: #0E7490; display: flex; align-items: center; justify-content: center; cursor: pointer; }
   @media (prefers-color-scheme: dark) { .eye { color: #A5E3F2; } }
@@ -526,14 +528,18 @@ function renderCode(msg) {
     (OPT.demoGuestCode ? '<span class="chip" style="align-self:flex-start;font-size:15px">Non-member code: ' + esc(OPT.demoGuestCode) + '</span>' : '') +
     '<form id="codeform" style="display:flex;flex-direction:column;gap:12px">' +
     '<label for="codein" class="note" style="font-weight:bold">Group code</label>' +
-    '<div class="codewrap"><input id="codein" class="codein" type="password" inputmode="numeric" autocomplete="off" maxlength="12">' +
+    '<div class="codewrap"><input id="codein" class="codein masked" type="text" autocorrect="off" spellcheck="false" inputmode="numeric" autocomplete="off" maxlength="12">' +
     '<button type="button" class="eye" aria-label="Show code" aria-pressed="false" aria-controls="codein">' + svg('eye', 'currentColor', 24) + '</button></div>' +
     (msg ? '<div class="err">' + esc(msg) + '</div>' : '') +
     '<button type="submit" class="btnsolid" style="border:0;cursor:pointer;font-family:inherit">Enter</button></form>' + HOME_STEPS + '</div>';
   var eye = content.querySelector('.eye');
+  // A browser that can't draw the dots on a plain box gets a password box instead.
+  var box = document.getElementById('codein');
+  var dots = window.CSS && CSS.supports('-webkit-text-security', 'disc');
+  if (!dots) box.type = 'password';
   eye.addEventListener('click', function () {
-    var box = document.getElementById('codein'), show = box.type === 'password';
-    box.type = show ? 'text' : 'password';
+    var show = eye.getAttribute('aria-pressed') !== 'true';
+    if (dots) box.classList.toggle('masked', !show); else box.type = show ? 'text' : 'password';
     eye.setAttribute('aria-pressed', String(show));
     eye.setAttribute('aria-label', show ? 'Hide code' : 'Show code');
     eye.innerHTML = svg(show ? 'eyeoff' : 'eye', 'currentColor', 24);

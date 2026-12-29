@@ -153,7 +153,9 @@ function remindPendingPosts_() {
   }).join('\n\n');
   MailApp.sendEmail(SETTINGS.ADMIN_EMAIL,
     SETTINGS.SHORT_NAME + ' app: ' + pending.length + (pending.length === 1 ? ' announcement' : ' announcements') + ' waiting for approval',
-    list + '\n\nTo decide, open the Member Posts tab and set Status to Approved or Rejected:\n' + ss.getUrl() + '#gid=' + sheet.getSheetId());
+    list + '\n\nTo decide, open the Member Posts tab and set Status to Approved or Rejected:\n' + ss.getUrl() + '#gid=' + sheet.getSheetId(),
+    { htmlBody: list.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/\n/g, '<br>') +
+      '<br><br>To decide, <a href="' + ss.getUrl() + '#gid=' + sheet.getSheetId() + '">open the Member Posts tab</a> and set Status to Approved or Rejected.' });
   pending.forEach(function (p) { sheet.getRange(p.row, 8).setValue(now); });
 }
 

@@ -1256,17 +1256,22 @@ function renderPositions(d) {
     [['all', 'All seats'], ['open', 'Open (' + open + ')'], ['filled', 'Filled (' + (seats.length - open) + ')']].map(function (f) {
       return '<option value="' + f[0] + '"' + (seatFilter === f[0] ? ' selected' : '') + '>' + f[1] + '</option>';
     }).join('') + '</select></div>';
+  // Picking a seat filter redraws only the list. Replacing or refocusing the menu makes iPhones open it again.
+  var rows = function () {
+  var html = '';
   [['Yearly positions', d.yearly], ['This quarter', d.quarterly], ['Committee liaisons', d.other]].forEach(function (g) {
     var list = pick(g[1]);
     if (list.length) html += '<div class="label">' + g[0] + '</div>' + positionRows(list);
   });
   if (!pick(seats).length) html += '<div class="note" role="status">' + (seatFilter === 'open' ? 'No open seats right now.' : seatFilter === 'filled' ? 'No seats are filled yet.' : 'No positions listed.') + '</div>';
-  html += '<button type="button" class="btn2" data-go="guide">What does each position do?</button>';
-  content.innerHTML = html;
+  return html;
+  };
+  content.innerHTML = html + '<div id="seatlist" style="display:contents">' + rows() + '</div>' +
+    '<button type="button" class="btn2" data-go="guide">What does each position do?</button>';
   document.getElementById('seats').addEventListener('change', function () {
     seatFilter = this.value;
-    renderPositions(d);
-    document.getElementById('seats').focus({ preventScroll: true });
+    document.getElementById('seatlist').innerHTML = rows();
+    this.blur();
   });
 }
 

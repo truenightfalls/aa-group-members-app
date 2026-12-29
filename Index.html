@@ -203,18 +203,17 @@
   .calitem .t { font-size: 17px; font-weight: bold; color: var(--ink); }
   .calitem a.t { color: var(--teal); }
   .calitem .s { font-size: 14px; color: var(--muted); }
-  /* Our own meetings stand out: rainbow stripe, solid card, filled day in the grid. No motion. */
-  .calitem.ours { position: relative; margin: 8px 12px; padding: 18px 14px 14px; border: 0; border-radius: 16px; overflow: hidden; background: linear-gradient(135deg, #1B6597, #134A70); }
-  .calitem.ours::before { content: ''; position: absolute; left: 0; right: 0; top: 0; height: 6px; background: linear-gradient(90deg, #FFCA66 33%,#2484C6 33% 66%,#111111 66%); }
-  .calitem.ours .caldate { align-self: center; width: 52px; padding: 6px 0; border-radius: 12px; background: #fff; }
-  .calitem.ours .caldate small { color: #374151; }
-  .calitem.ours .caldate b { color: #134A70; }
+  /* Our own meetings stand out: colored outline on the card and ring on the day in the grid. No motion. */
+  .calitem.ours { margin: 8px 12px; padding: 12px 14px; border: 3px solid transparent; border-radius: 16px; background: linear-gradient(var(--tint), var(--tint)) padding-box, linear-gradient(90deg, #FFCA66,#2484C6,var(--ink)) border-box; }
+  .calitem.ours:last-child { border-bottom: 3px solid transparent; }
+  .calitem.ours .caldate { align-self: center; width: 52px; padding: 6px 0; border-radius: 12px; background: var(--card); }
+  .calitem.ours .caldate b { color: var(--teal); }
   .calitem.ours .lvl { color: #111827 !important; background: #FFD600 !important; padding: 2px 10px; font-weight: 800; }
-  .calitem.ours .t { color: #fff; font-family: 'Playfair Display', Georgia, serif; font-size: 21px; }
-  .calitem.ours .s { color: #fff; font-size: 16px; }
-  .cald .num { width: 30px; height: 30px; line-height: 30px; border-radius: 15px; text-align: center; }
-  .cald.ours .num { background: #1B6597; color: #fff; font-weight: 800; }
-  .legend i.ourskey { width: 14px; height: 14px; border-radius: 7px; }
+  .calitem.ours .t { font-family: 'Playfair Display', Georgia, serif; font-size: 21px; }
+  .calitem.ours .s { color: var(--body); font-size: 16px; }
+  .cald .num { width: 32px; height: 32px; line-height: 32px; border-radius: 16px; text-align: center; }
+  .cald.ours .num { line-height: 26px; font-weight: 800; border: 3px solid transparent; background: linear-gradient(var(--card), var(--card)) padding-box, conic-gradient(#FFCA66,#2484C6,var(--ink),#FFCA66) border-box; }
+  .legend i.ourskey { width: 14px; height: 14px; border-radius: 7px; background: conic-gradient(#FFCA66,#2484C6,var(--ink),#FFCA66); }
   .post.alert { border: 2px solid #B91C1C; }
   .uprow.alert .ico { background: #B91C1C; }
   .catline { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 6px; }
@@ -979,7 +978,7 @@ function drawCalendar() {
     '<button type="button" class="back" data-cal="next" aria-label="Next month"' + (d.canAhead ? '' : ' disabled') + '>' + svg('chev', '#2484C6', 20, 2.5) + '</button>' +
     '<button type="button" class="farbtn caltoday" data-cal="today">Today</button></div>' +
     '<div class="card calgrid">' + cells + '</div>' +
-    '<div class="legend">' + used.map(function (k) { return '<span><i' + (k === 'meeting' ? ' class="ourskey"' : '') + ' style="background:' + (k === 'meeting' ? '#1B6597' : CAL_KINDS[k].color) + '"></i>' + CAL_KINDS[k].name + '</span>'; }).join('') + '</div>';
+    '<div class="legend">' + used.map(function (k) { return '<span><i' + (k === 'meeting' ? ' class="ourskey"' : ' style="background:' + CAL_KINDS[k].color + '"') + '></i>' + CAL_KINDS[k].name + '</span>'; }).join('') + '</div>';
   // The full month list leaves out days that have passed. Tapping a day still shows it.
   var shown = calDay ? (byDay[calDay] || []) : d.items.filter(function (x) { return x.d >= d.today; });
   var passed = !calDay && shown.length < d.items.length;

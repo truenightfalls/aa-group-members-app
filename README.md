@@ -145,7 +145,7 @@ Open the new folder in Google Drive. It has six sheets. Start with **App Data** 
 1. Go back to your project at **script.google.com**. Click **Deploy**, then **New deployment**.
 2. Click the gear next to **Select type** and choose **Web app**.
 3. Set **Execute as** to **Me**.
-4. Set **Who has access** to **Anyone**. This lets members in without a Google account. They still need the group code.
+4. Set **Who has access** to **Anyone**. This lets members in without a Google account. They still need the group code. The code is hidden as it's typed, and the eye button shows it.
 5. Click **Deploy** and copy the **Web app URL**. That's your app's link.
 6. Try it on your phone and type the group code. Tap through every screen.
 
@@ -161,7 +161,7 @@ Members may see a line from Google saying the app was made by a Google Apps Scri
 
 **7th Tradition button.** Fill in CONTRIBUTION_LINK in Settings.gs. The 7th Tradition screen fits on one phone screen: a note that contributions come from A.A. members only, a button to pay from your own phone, a QR code another member can scan, and **Share the link**. A venmo.com link also shows the Venmo mark in the code.
 
-**Newcomer Packet button.** Fill in NEWCOMER_LINK (or GROUP_WEBSITE) in Settings.gs and the home screen shows a Newcomer Packet row. Tapping anywhere on the row shows a QR code a newcomer can scan from your phone, a button to send them the link, and **Read the Newcomer Packet** to open it yourself (**Open our website** if you only filled in GROUP_WEBSITE). For someone using the non-member code, that button comes first. They never get the app's link or code.
+**Newcomer Packet button.** Fill in NEWCOMER_LINK (or GROUP_WEBSITE) in Settings.gs and the home screen shows a Newcomer Packet tile. Tapping the tile opens the page. The small share icon in its corner shows a QR code a newcomer can scan from your phone, a button to send them the link, and **Read the Newcomer Packet** (**Open our website** if you only filled in GROUP_WEBSITE). Newcomers never get the app's link or code.
 
 ## Keeping it going
 

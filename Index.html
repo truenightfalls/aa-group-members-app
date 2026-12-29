@@ -370,6 +370,27 @@
     .lvl[style*="color:#1470B8"] { color:#8CC8F5 !important; }
     .lvl[style*="color:#6B7280"] { color:#B6BDC9 !important; }
   }
+  .content.share1 { gap: 10px; height: 100%; padding-bottom: 12px; box-sizing: border-box; }
+  .content.share1 > * { flex-shrink: 0; margin: 0; }
+  .content.share1 > .qrbox { flex: 1 1 0; min-height: 0; display: flex; flex-direction: column; align-items: center; padding: 10px 12px; gap: 6px; }
+  .content.share1 .qrbox svg { flex: 1 1 0; min-height: 0; width: 100%; max-width: none; margin: 0; }
+  .content.share1 a.opensite { margin: 0; }
+  .content.share1 .bigshare, .content.share1 a.opensite { min-height: 48px; }
+  .duo { display: grid; grid-template-columns: minmax(0,1fr) minmax(0,1fr); gap: 10px; flex-shrink: 0; }
+  .duo.one { grid-template-columns: minmax(0,1fr); }
+  .half { position: relative; display: flex; }
+  .half > a { flex: 1; display: flex; flex-direction: column; justify-content: center; align-items: flex-start; gap: 4px; min-height: 88px; padding: 10px 12px; text-decoration: none; border-radius: 14px; box-sizing: border-box; }
+  .half > a b { font-size: 15px; line-height: 1.25; }
+  .half.n > a { background: #E8F4F8; color: #0B5566; } .half.l > a { background: #EDE4F7; color: #5B2D90; }
+  .half .mini { position: absolute; top: 0; right: 0; width: 48px; height: 48px; border: 0; background: none; padding: 0; display: flex; align-items: center; justify-content: center; cursor: pointer; }
+  .half.n .mini { color: #0E7490; } .half.l .mini { color: #5B2D90; }
+  .home.snug .half > a, .home.tight .half > a { min-height: 64px; padding: 6px 10px; gap: 2px; }
+  .home.tight .half .lavheart { width: 24px; height: 24px; }
+  @media (prefers-color-scheme: dark) { .half.n > a { background:#123440; color:#A5E3F2; } .half.l > a { background:#2E2140; color:#D9C4F5; } .half.n .mini { color:#A5E3F2; } .half.l .mini { color:#D9C4F5; } }
+  .codewrap { position: relative; }
+  .codewrap .codein { padding-left: 56px; padding-right: 56px; }
+  .eye { position: absolute; top: 50%; right: 4px; transform: translateY(-50%); width: 48px; height: 48px; border: 0; background: none; padding: 0; color: #0E7490; display: flex; align-items: center; justify-content: center; cursor: pointer; }
+  @media (prefers-color-scheme: dark) { .eye { color: #A5E3F2; } }
 </style>
 </head>
 <body>
@@ -420,6 +441,8 @@ var ICON = {
   practices: '<path d="M9 6h11M9 12h11M9 18h11"/><path d="M4 6l1 1 2-2M4 12l1 1 2-2M4 18l1 1 2-2"/>',
   sms: '<path d="M21 12a8 8 0 0 1-11.6 7.1L4 20l1.1-4.6A8 8 0 1 1 21 12z"/>',
   key: '<circle cx="8" cy="15" r="4"/><path d="M11 12l9-9M17 6l3 3"/>',
+  eye: '<path d="M2 12s4-7 10-7 10 7 10 7-4 7-10 7-10-7-10-7z"/><circle cx="12" cy="12" r="3"/>',
+  eyeoff: '<path d="M2 12s4-7 10-7 10 7 10 7-4 7-10 7-10-7-10-7z"/><circle cx="12" cy="12" r="3"/><path d="M4 4l16 16"/>',
   newcomer: '<circle cx="9" cy="8" r="4"/><path d="M2 21a7 7 0 0 1 14 0M19 8v6M16 11h6"/>',
   tree: '<path d="M12 3l5 7h-3l4 6H6l4-6H7zM12 16v5"/>',
   pin: '<path d="M12 21s-7-6.2-7-11.5a7 7 0 0 1 14 0C19 14.800 12 21 12 21z"/><circle cx="12" cy="9.5" r="2.5"/>',
@@ -503,9 +526,18 @@ function renderCode(msg) {
     (OPT.demoGuestCode ? '<span class="chip" style="align-self:flex-start;font-size:15px">Non-member code: ' + esc(OPT.demoGuestCode) + '</span>' : '') +
     '<form id="codeform" style="display:flex;flex-direction:column;gap:12px">' +
     '<label for="codein" class="note" style="font-weight:bold">Group code</label>' +
-    '<input id="codein" class="codein" type="text" inputmode="numeric" autocomplete="off" maxlength="12">' +
+    '<div class="codewrap"><input id="codein" class="codein" type="password" inputmode="numeric" autocomplete="off" maxlength="12">' +
+    '<button type="button" class="eye" aria-label="Show code" aria-pressed="false" aria-controls="codein">' + svg('eye', 'currentColor', 24) + '</button></div>' +
     (msg ? '<div class="err">' + esc(msg) + '</div>' : '') +
     '<button type="submit" class="btnsolid" style="border:0;cursor:pointer;font-family:inherit">Enter</button></form>' + HOME_STEPS + '</div>';
+  var eye = content.querySelector('.eye');
+  eye.addEventListener('click', function () {
+    var box = document.getElementById('codein'), show = box.type === 'password';
+    box.type = show ? 'text' : 'password';
+    eye.setAttribute('aria-pressed', String(show));
+    eye.setAttribute('aria-label', show ? 'Hide code' : 'Show code');
+    eye.innerHTML = svg(show ? 'eyeoff' : 'eye', 'currentColor', 24);
+  });
   document.getElementById('codeform').addEventListener('submit', function (e) {
     e.preventDefault();
     var v = document.getElementById('codein').value.trim();
@@ -821,20 +853,22 @@ function venmoMark_(size) {
     '<rect x="' + x + '" y="' + x + '" width="' + box + '" height="' + box + '" rx="' + (box * 0.18) + '" fill="#008CFF"/>' +
     '<svg x="' + x + '" y="' + x + '" width="' + box + '" height="' + box + '" viewBox="-0.95 9.65 4.6 4.6" shape-rendering="geometricPrecision"><path fill="#fff" d="M2.543 10.009c.089.186.146.412.146.743 0 .606-.429 1.494-.777 2.06l-.373-2.989L0 9.969l.705 4.2h1.757c.77-1.01 1.718-2.448 1.718-3.554 0-.347-.073-.622-.235-.889l-1.402.283Z"/></svg>';
 }
+// Two separate controls in one tile: the tile opens the page, the icon in its corner shares it.
+function half_(k, url, icon, name, to) {
+  return '<div class="half ' + k + '"><a href="' + esc(url) + '" target="_blank" rel="noopener"><span class="lavheart" aria-hidden="true">' + svg(icon, 'currentColor', 26) + '</span><b>' + name + '</b></a>' +
+    '<button type="button" class="mini" data-go="' + to + '" aria-label="Share ' + name + '">' + svg('share', 'currentColor', 20, 2.4) + '</button></div>';
+}
 function newcomerBar() {
   var url = newcomerUrl();
   if (!url) return '';
-  return '<button type="button" class="lavbar newbar" data-go="newcomer"><span class="newlink"><span class="lavheart" aria-hidden="true">' + svg('newcomer', 'currentColor', 28) + '</span>' +
-    '<span class="bizt"><b>Newcomer Packet</b><small>' + (GUEST ? 'New to A.A.? Start here' : 'For someone new to A.A.') + '</small></span></span>' +
-    '<span class="newshare">Share</span></button>';
+  return '<div class="duo one">' + half_('n', url, 'newcomer', 'Newcomer Packet', 'newcomer') + '</div>';
 }
 function renderNewcomer() {
   var url = newcomerUrl();
-  var share = '<div class="card pad qrbox">To share, ask the person to scan this QR code.' + qrSvg(url) + '</div>' +
-    '<button type="button" class="bigshare" data-share="' + esc(newcomerText() + '\n' + url) + '"><span>Share the link</span></button>';
-  var open = function (cls) { return '<a class="' + cls + ' opensite" href="' + esc(url) + '" target="_blank" rel="noopener">' + (OPT.newcomer || OPT.demoCode ? 'Read the Newcomer Packet' : 'Open our website') + '</a>'; };
-  // Someone who isn't a member is most likely here to read it, so for them that button comes first.
-  content.innerHTML = GUEST ? '<div class="card pad">New to A.A.? Start here.' + open('btnsolid') + '</div>' + share : share + open('btn2');
+  content.className = 'content share1';
+  content.innerHTML = '<div class="card pad qrbox">To share, ask the person to scan this QR code.' + qrSvg(url) + '</div>' +
+    '<button type="button" class="bigshare" data-share="' + esc(newcomerText() + '\n' + url) + '"><span>Share the link</span></button>' +
+    '<a class="btn2 opensite" href="' + esc(url) + '" target="_blank" rel="noopener">' + (OPT.newcomer || OPT.demoCode ? 'Read the Newcomer Packet' : 'Open our website') + '</a>';
 }
 
 // ---------- WhatsApp chat ----------

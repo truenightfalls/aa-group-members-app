@@ -412,6 +412,9 @@
   .codewrap .codein { padding-left: 56px; padding-right: 56px; }
   .eye { position: absolute; top: 50%; right: 4px; transform: translateY(-50%); width: 48px; height: 48px; border: 0; background: none; padding: 0; color: #0E7490; display: flex; align-items: center; justify-content: center; cursor: pointer; }
   @media (prefers-color-scheme: dark) { .eye { color: #A5E3F2; } }
+  .seg { display: flex; flex-shrink: 0; gap: 4px; padding: 4px; background: var(--tint); border-radius: 999px; }
+  .seg button { flex: 1; min-width: 0; min-height: 48px; border: 0; border-radius: 999px; background: none; font-family: inherit; font-size: 16px; font-weight: 800; color: var(--ink); cursor: pointer; }
+  .seg button[aria-pressed="true"] { background: var(--btn); color: #FFFFFF; }
 </style>
 </head>
 <body>
@@ -1231,13 +1234,30 @@ function positionRows(list) {
       esc([p.term, p.sobriety ? p.sobriety + ' sobriety suggested' : ''].filter(Boolean).join(' · ')) + '</span></div>' + right + '</div>';
   }).join('') + '</div>';
 }
+var seatFilter = 'all';   // Current Trusted Servants: all, open or filled seats
 function renderPositions(d) {
-  var html = '<div class="note">' + esc(d.quarterLabel) + (d.nextElection ? '<br>Next election: ' + esc(d.nextElection) + '.' : '') + '</div>';
-  if (d.yearly.length) html += '<div class="label">Yearly positions</div>' + positionRows(d.yearly);
-  if (d.quarterly.length) html += '<div class="label">This quarter</div>' + positionRows(d.quarterly);
-  if (d.other.length) html += '<div class="label">Committee liaisons</div>' + positionRows(d.other);
+  var seats = d.yearly.concat(d.quarterly, d.other);
+  var open = seats.filter(function (p) { return p.open; }).length;
+  var pick = function (list) { return seatFilter === 'all' ? list : list.filter(function (p) { return p.open === (seatFilter === 'open'); }); };
+  var html = '<div class="note">' + esc(d.quarterLabel) + (d.nextElection ? '<br>Next election: ' + esc(d.nextElection) + '.' : '') + '</div>' +
+    '<div class="seg" role="group" aria-label="Show seats">' +
+    [['all', 'All', seats.length], ['open', 'Open', open], ['filled', 'Filled', seats.length - open]].map(function (f) {
+      return '<button type="button" data-seat="' + f[0] + '" aria-pressed="' + (seatFilter === f[0]) + '">' + f[1] + ' (' + f[2] + ')</button>';
+    }).join('') + '</div>';
+  [['Yearly positions', d.yearly], ['This quarter', d.quarterly], ['Committee liaisons', d.other]].forEach(function (g) {
+    var list = pick(g[1]);
+    if (list.length) html += '<div class="label">' + g[0] + '</div>' + positionRows(list);
+  });
+  if (!pick(seats).length) html += '<div class="note" role="status">' + (seatFilter === 'open' ? 'No open seats right now.' : seatFilter === 'filled' ? 'No seats are filled yet.' : 'No positions listed.') + '</div>';
   html += '<button type="button" class="btn2" data-go="guide">What does each position do?</button>';
   content.innerHTML = html;
+  Array.prototype.forEach.call(content.querySelectorAll('[data-seat]'), function (b) {
+    b.addEventListener('click', function () {
+      seatFilter = b.getAttribute('data-seat');
+      renderPositions(d);
+      content.querySelector('[data-seat="' + seatFilter + '"]').focus({ preventScroll: true });
+    });
+  });
 }
 
 // ---------- Phone list ----------

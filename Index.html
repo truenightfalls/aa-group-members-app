@@ -388,8 +388,16 @@
   .home.tight .half .lavheart { width: 24px; height: 24px; }
   @media (prefers-color-scheme: dark) { .half.n > a { background:#123440; color:#A5E3F2; } .half.l > a { background:#2E2140; color:#D9C4F5; } .half.n .mini { color:#A5E3F2; } .half.l .mini { color:#D9C4F5; } }
   .codewrap { position: relative; }
-  /* Dots from the first keystroke: a password box briefly shows each digit on phones. */
-  .codein.masked { -webkit-text-security: disc; }
+  /* iPhones flash each character typed, even with -webkit-text-security. So while hidden, the
+     box's own text is see-through and the dots are drawn by the app: there is nothing to flash. */
+  .codewrap.masked .codein { color: transparent !important; -webkit-text-fill-color: transparent !important; caret-color: transparent; }
+  .codewrap.masked .codein::selection { color: transparent; background: transparent; }
+  .pindots { position: absolute; top: 0; bottom: 0; left: 56px; right: 56px; display: none; align-items: center; justify-content: center; gap: 6px; pointer-events: none; }
+  .codewrap.masked .pindots { display: flex; }
+  .pindots i { width: 11px; height: 11px; border-radius: 50%; background: var(--ink); flex-shrink: 0; }
+  .codein:focus ~ .pindots::after { content: ''; width: 2px; height: 28px; background: var(--ink); animation: blink 1s steps(1) infinite; }
+  @keyframes blink { 50% { opacity: 0; } }
+  @media (prefers-reduced-motion: reduce) { .codein:focus ~ .pindots::after { animation: none; } }
   .codewrap .codein { padding-left: 56px; padding-right: 56px; }
   .eye { position: absolute; top: 50%; right: 4px; transform: translateY(-50%); width: 48px; height: 48px; border: 0; background: none; padding: 0; color: #0E7490; display: flex; align-items: center; justify-content: center; cursor: pointer; }
   @media (prefers-color-scheme: dark) { .eye { color: #A5E3F2; } }
@@ -528,18 +536,20 @@ function renderCode(msg) {
     (OPT.demoGuestCode ? '<span class="chip" style="align-self:flex-start;font-size:15px">Non-member code: ' + esc(OPT.demoGuestCode) + '</span>' : '') +
     '<form id="codeform" style="display:flex;flex-direction:column;gap:12px">' +
     '<label for="codein" class="note" style="font-weight:bold">Group code</label>' +
-    '<div class="codewrap"><input id="codein" class="codein masked" type="text" autocorrect="off" spellcheck="false" inputmode="numeric" autocomplete="off" maxlength="12">' +
-    '<button type="button" class="eye" aria-label="Show code" aria-pressed="false" aria-controls="codein">' + svg('eye', 'currentColor', 24) + '</button></div>' +
+    '<div class="codewrap masked"><input id="codein" class="codein" type="password" autocorrect="off" spellcheck="false" inputmode="numeric" autocomplete="off" maxlength="12">' +
+    '<span class="pindots" aria-hidden="true"></span><button type="button" class="eye" aria-label="Show code" aria-pressed="false" aria-controls="codein">' + svg('eye', 'currentColor', 24) + '</button></div>' +
     (msg ? '<div class="err">' + esc(msg) + '</div>' : '') +
     '<button type="submit" class="btnsolid" style="border:0;cursor:pointer;font-family:inherit">Enter</button></form>' + HOME_STEPS + '</div>';
   var eye = content.querySelector('.eye');
-  // A browser that can't draw the dots on a plain box gets a password box instead.
-  var box = document.getElementById('codein');
-  var dots = window.CSS && CSS.supports('-webkit-text-security', 'disc');
-  if (!dots) box.type = 'password';
+  var box = document.getElementById('codein'), wrap = box.parentNode, dots = wrap.querySelector('.pindots');
+  var draw = function () { dots.innerHTML = new Array(box.value.length + 1).join('<i></i>'); };
+  box.addEventListener('input', draw);
+  box.addEventListener('change', draw);
   eye.addEventListener('click', function () {
     var show = eye.getAttribute('aria-pressed') !== 'true';
-    if (dots) box.classList.toggle('masked', !show); else box.type = show ? 'text' : 'password';
+    box.type = show ? 'text' : 'password';
+    wrap.classList.toggle('masked', !show);
+    draw();
     eye.setAttribute('aria-pressed', String(show));
     eye.setAttribute('aria-label', show ? 'Hide code' : 'Show code');
     eye.innerHTML = svg(show ? 'eyeoff' : 'eye', 'currentColor', 24);

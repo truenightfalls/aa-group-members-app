@@ -412,6 +412,13 @@
   .codewrap .codein { padding-left: 56px; padding-right: 56px; }
   .eye { position: absolute; top: 50%; right: 4px; transform: translateY(-50%); width: 48px; height: 48px; border: 0; background: none; padding: 0; color: #0E7490; display: flex; align-items: center; justify-content: center; cursor: pointer; }
   @media (prefers-color-scheme: dark) { .eye { color: #A5E3F2; } }
+  /* Resources: each group is its own box with a colored heading band */
+  .resgroup { flex-shrink: 0; overflow: hidden; border: 1px solid var(--line); border-radius: 14px; background: var(--card); }
+  .reshead { display: flex; align-items: center; gap: 10px; margin: 0; padding: 10px 14px; font-size: 19px; line-height: 1.3; font-weight: 700; color: var(--head-ink, var(--ink)); background: var(--head-bg, var(--tint)); }
+  .reshead svg { flex-shrink: 0; }
+  .resgroup .card.list { margin: 0; border: 0; border-radius: 0; background: none; }
+  .resgroup .row { padding: 12px 14px; }
+  .resgroup .row:focus-visible { outline-offset: -3px; }
 </style>
 </head>
 <body>
@@ -1191,31 +1198,31 @@ function storeLink(ios, android) {
 }
 function renderResources() {
   var groups = [
-    ['Find a meeting', [
+    ['Find a meeting', 'pin', 'find', [
       ['Meeting Guide app', 'Install: meetings near you', storeLink('1042822181', 'org.meetingguide')],
       ['Everything AA app', 'Install: meetings, readings and more', storeLink('1565768051', 'com.bigbook3')],
       ['Online meetings (OIAA)', 'aa-intergroup.org', 'https://aa-intergroup.org/meetings/'],
       [OPT.intergroupName || 'Intergroup', 'Local A.A. meetings and events', OPT.intergroupSite]
     ]],
-    ['Talk to someone', [
+    ['Talk to someone', 'phone', 'talk', [
       ['Call ' + (OPT.intergroupName || 'Intergroup'), OPT.intergroupPhone, OPT.intergroupPhone ? 'tel:' + dial(OPT.intergroupPhone) : '']
     ]],
-    ['Our group', [
+    ['Our group', 'positions', 'ours', [
       [SHORT_NAME + ' website', 'Our group site', OPT.site],
       ['Newcomer packet', 'For anyone new to A.A.', OPT.newcomer],
       ['For professionals', 'About A.A. and our group', OPT.professionals]
     ]],
-    ['A.A. as a whole', [
+    ['A.A. as a whole', 'resources', 'aa', [
       ['aa.org', 'A.A. World Services: literature and more', 'https://www.aa.org/']
     ]]
   ];
   content.innerHTML = groups.map(function (g) {
-    var rows = g[1].filter(function (l) { return l[2]; });
+    var rows = g[3].filter(function (l) { return l[2]; });
     if (!rows.length) return '';
-    return '<div class="label">' + esc(g[0]) + '</div><div class="card list">' + rows.map(function (l) {
+    return '<section class="resgroup g-' + g[2] + '"><h2 class="reshead">' + svg(g[1], 'currentColor', 22) + esc(g[0]) + '</h2><div class="card list">' + rows.map(function (l) {
       return '<a class="row linkrow" href="' + esc(l[2]) + '"' + (/^tel:/.test(l[2]) ? '' : ' target="_blank" rel="noopener"') + '>' +
         '<div class="main"><span class="t">' + esc(l[0]) + '</span><span class="s">' + esc(l[1]) + '</span></div>' + svg('chev', '#2484C6', 18, 2.5) + '</a>';
-    }).join('') + '</div>';
+    }).join('') + '</div></section>';
   }).join('') +
     '<div class="foot">' + esc(FOOTER) + '</div>';
 }

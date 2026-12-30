@@ -13,6 +13,7 @@ const TABS = {
   'Our Events': ['Level', 'Title', 'Location', 'Date', 'Start Time', 'End Time', 'Details', 'Flyer Link'],
   'Holiday Events': ['Date', 'Holiday', 'Title', 'Location', 'Time', 'Details', 'Flyer Link', 'Contact Email', 'Closest to Us', 'End Date', 'Start Time', 'End Time'],
   'Minutes': ['Date', 'Title', 'Link'],
+  'Agendas': ['Date', 'Agenda'],
   'Events from nnjaa.org': ['Section', 'Title', 'Location', 'Date', 'Details', 'Flyer', 'Month', 'Day', 'Start', 'End', 'All Day', 'Level'],
   'Meta': ['Key', 'Value']
 };
@@ -90,6 +91,21 @@ function setupApp() {
   console.log('Your sheets are ready: ' + folder.getUrl());
   console.log('Your group code is ' + code + '. To change it: Project Settings > Script Properties > APP_CODE.');
   console.log('Next: fill in the sheets, then Deploy > New deployment > Web app.');
+}
+
+/** Upgrading from 1.0.0? Run this once. It adds the empty Agendas tab to App Data. Safe to run again. */
+function addAgendaTab() {
+  if (isDemo_()) throw new Error('This is the demo. It sets itself up.');
+  const id = PropertiesService.getScriptProperties().getProperty('APP_DATA_ID');
+  if (!id) throw new Error('Run setupApp first.');
+  const ss = SpreadsheetApp.openById(id);
+  if (ss.getSheetByName('Agendas')) return console.log('The Agendas tab is already there.');
+  const sh = ss.insertSheet('Agendas');
+  sh.getRange(1, 1, sh.getMaxRows(), 2).setNumberFormat('@');
+  sh.getRange(1, 1, 1, 2).setValues([TABS['Agendas']]).setFontWeight('bold');
+  sh.setColumnWidth(2, 600);
+  sh.setFrozenRows(1);
+  console.log('Added the Agendas tab to App Data.');
 }
 
 // The "Member Posts" tab, with its Pending / Approved / Rejected drop-down.

@@ -5,6 +5,9 @@
  * Setup.gs makes the sheets the app reads, and stores their IDs in Script Properties.
  */
 
+// Which version this is. CHANGELOG.md on GitHub says what each version changed.
+const APP_VERSION = '1.1.0';
+
 const IDS = PropertiesService.getScriptProperties().getProperties();
 
 const CONFIG = {
@@ -24,14 +27,57 @@ const CONFIG = {
 
   RECENT_LEDGER_ROWS: 10,
 
-  // Logo: a plain circle with the group's initials.
-  get LOGO_URL() { return 'data:image/svg+xml;base64,' + Utilities.base64Encode(
-    '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 80 80"><circle cx="40" cy="40" r="40" fill="#2484C6"/>' +
-    '<circle cx="40" cy="40" r="33" fill="none" stroke="#FFCA66" stroke-width="3"/>' +
-    '<text x="40" y="47" font-family="Trebuchet MS,Arial" font-size="20" font-weight="bold" fill="#FFFFFF" text-anchor="middle">' +
-    String(SETTINGS.SHORT_NAME).slice(0, 4).replace(/[<>&]/g, '') + '</text></svg>'); },
+  // Logo: your picture from Settings.gs, or a circle with the group's initials.
+  get LOGO_URL() {
+    if (/^https:\/\//i.test(SETTINGS.LOGO_URL || '')) return SETTINGS.LOGO_URL;
+    const c = SETTINGS.LOGO_COLORS || {};
+    return 'data:image/svg+xml;base64,' + Utilities.base64Encode(
+      '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 80 80"><circle cx="40" cy="40" r="40" fill="' + (color_(c.circle) || '#2484C6') + '"/>' +
+      '<circle cx="40" cy="40" r="33" fill="none" stroke="' + (color_(c.ring) || '#FFCA66') + '" stroke-width="3"/>' +
+      '<text x="40" y="47" font-family="Trebuchet MS,Arial" font-size="20" font-weight="bold" fill="' + (color_(c.letters) || '#FFFFFF') + '" text-anchor="middle">' +
+      String(SETTINGS.SHORT_NAME).slice(0, 4).replace(/[<>&]/g, '') + '</text></svg>'); },
   TIME_ZONE: Session.getScriptTimeZone()   // Project Settings > Time zone
 };
+
+// ---------------------------------------------------------------------------
+// Colors from Settings.gs
+// An older Settings.gs has none of these, so every one of them is optional.
+// ---------------------------------------------------------------------------
+
+// '#ABC' or '#AABBCC' as typed, or '' for anything else, so a typo can't break the page.
+function color_(v) {
+  const s = String(v || '').trim();
+  return /^#([0-9a-f]{3}|[0-9a-f]{6})$/i.test(s) ? s : '';
+}
+
+const COLOR_NAMES = {
+  buttons: ['--btn', '--btnhover'], buttonText: ['--yellow'], links: ['--link', '--teal', '--teal-dark'],
+  tiles: ['--tint'], outlines: ['--pill'], icons: ['--blue'], background: ['--page']
+};
+
+// The extra style rules for your colors. Nothing chosen gives ''.
+function themeCss_() {
+  const rules = function (colors, dark) {
+    const c = colors || {};
+    let vars = '';
+    Object.keys(COLOR_NAMES).forEach(function (k) {
+      const v = color_(c[k]);
+      if (v) COLOR_NAMES[k].forEach(function (name) { vars += name + ':' + v + ';'; });
+    });
+    let out = vars ? ':root{' + vars + '}' : '';
+    if (dark && color_(c.buttonText)) out += '.btnsolid{color:' + color_(c.buttonText) + '}';
+    return out ? '@media (prefers-color-scheme: ' + (dark ? 'dark' : 'light') + '){' + out + '}' : '';
+  };
+  let css = rules(SETTINGS.COLORS, false) + rules(SETTINGS.DARK_COLORS, true);
+  const stripe = (SETTINGS.STRIPE_COLORS || []).map(color_).filter(Boolean);
+  if (stripe.length) {
+    const each = 100 / stripe.length;
+    css += '.rainbow{background:linear-gradient(90deg,' + stripe.map(function (v, i) {
+      return v + ' ' + (i * each) + '% ' + ((i + 1) * each) + '%';
+    }).join(',') + ')}.rainbow span{visibility:hidden}';
+  }
+  return css ? '<style>' + css + '</style>' : '';
+}
 
 // ---------------------------------------------------------------------------
 // Page
@@ -53,10 +99,12 @@ function doGet(e) {
   const t = HtmlService.createTemplateFromFile('Index');
   t.logoUrl = CONFIG.LOGO_URL;
   t.appUrl = ScriptApp.getService().getUrl();
+  t.themeCss = themeCss_();
   t.resourcesJson = JSON.stringify({
     intergroupName: SETTINGS.INTERGROUP_NAME, intergroupPhone: SETTINGS.INTERGROUP_PHONE, intergroupSite: SETTINGS.INTERGROUP_WEBSITE,
     site: SETTINGS.GROUP_WEBSITE, newcomer: SETTINGS.NEWCOMER_LINK, professionals: SETTINGS.PROFESSIONALS_LINK,
     contribute: !!SETTINGS.CONTRIBUTION_LINK, timeZone: CONFIG.TIME_ZONE, pullEvents: SETTINGS.PULL_NNJAA_EVENTS,
+    version: APP_VERSION,
     demoCode: isDemo_() ? currentCode_() : '',
     demoGuestCode: isDemo_() ? guestCode_() : ''
   });
@@ -87,13 +135,17 @@ function api(name, code, arg) {
     getPhone: getPhone_, getCelebrants: getCelebrants_, getEvents: getEvents_, getNews: getNews_,
     getMinutes: getMinutes_, getMotions: getMotions_, getPractices: getPractices_,
     getHoliday: getHoliday_, getMeeting: getMeeting_, getSeventh: getSeventh_,
-    getCalendar: getCalendar_, postAnnouncement: postAnnouncement_
+    getCalendar: getCalendar_, postAnnouncement: postAnnouncement_, getAgenda: getAgenda_
   };
   const fn = screens[name];
   if (!fn) return { error: 'Unknown screen.' };
   const guest = isGuest_(code);
   if (guest && GUEST_SCREENS.indexOf(name) < 0) return { error: 'This is for members.' };
-  const result = fn(arg);
+  let result = fn(arg);
+  // For the "Add our calendar" button. Sent only to members, after the code.
+  if (!guest && (name === 'getEvents' || name === 'getCalendar') && result && !result.error && SETTINGS.CALENDAR_ID) {
+    result = Object.assign({}, result, { calendarId: SETTINGS.CALENDAR_ID });
+  }
   return guest ? forGuest_(name, result) : result;
 }
 
@@ -228,6 +280,8 @@ function getMeeting_() {
 //   Skip dates: dates the meeting is not held, such as 12/25/2026.
 const BUSINESS_NOTICE_DAYS = 10;
 const MEETING_CACHE_SECONDS = 900;   // 15 minutes
+const AGENDA_NOTICE_DAYS = 7;   // the agenda opens from a week before the business meeting
+const AGENDA_STAYS_HOURS = 2;   // and stays up while the meeting is on
 const WEEKDAYS = ['sunday', 'monday', 'tuesday', 'wednesday', 'thursday', 'friday', 'saturday'];
 
 function readSchedule_() {
@@ -261,6 +315,31 @@ function meetingsBetween_(year, month0, date, days) {
   return list.sort(function (a, b) { return a.s - b.s; });
 }
 
+// The agenda typed for a business meeting that starts at this time, or ''. It comes from the Agendas tab.
+function agendaFor_(ms) {
+  try {
+    const rows = cached_('agendas', function () { return { rows: readTab_('Agendas') }; }, NEWS_CACHE_SECONDS).rows;
+    const day = function (d) { return Utilities.formatDate(d, CONFIG.TIME_ZONE, 'yyyy-MM-dd'); };
+    const want = day(new Date(ms));
+    const hit = rows.filter(function (r) {
+      const d = parseUsDate_(r['Date']);
+      return d && r['Agenda'] && day(d) === want;
+    })[0];
+    return hit ? hit['Agenda'] : '';
+  } catch (e) {
+    console.error(e);
+    return '';
+  }
+}
+
+// Members only: it isn't in GUEST_SCREENS, so a guest code gets nothing.
+function getAgenda_() {
+  return safe_(function () {
+    const b = readNextMeeting_().business;
+    return b && b.agenda ? { date: b.date, time: b.time, text: agendaFor_(b.ms) } : { text: '' };
+  });
+}
+
 function meetingEvents_() {
   const cache = CacheService.getScriptCache();
   const hit = cache.get('meetEvents');
@@ -275,10 +354,18 @@ function readNextMeeting_() {
   const fmt = function (ms, f) { return Utilities.formatDate(new Date(ms), CONFIG.TIME_ZONE, f); };
   const out = {};
   meetingEvents_().forEach(function (e) {
-    if (e.s < now) return;
+    const business = /business meeting/i.test(e.t);
+    // A business meeting with an agenda stays up while the meeting is on.
+    const until = e.s + (business ? AGENDA_STAYS_HOURS * 3600000 : 0);
+    if (until < now) return;
     const info = { date: fmt(e.s, 'EEE, MMM d'), time: fmt(e.s, 'h:mm a'), type: e.t.split(/\s+-\s+/)[0], ms: e.s };
-    if (/business meeting/i.test(e.t)) {
-      if (!out.business && (e.s - now) <= (isDemo_() ? 35 : BUSINESS_NOTICE_DAYS) * 86400000) out.business = info;
+    if (business) {
+      if (out.business || (e.s - now) > (isDemo_() ? 35 : BUSINESS_NOTICE_DAYS) * 86400000) return;
+      if ((e.s - now) <= (isDemo_() ? 35 : AGENDA_NOTICE_DAYS) * 86400000 && agendaFor_(e.s)) {
+        info.agenda = true;
+        info.until = until;
+      }
+      if (e.s >= now || info.agenda) out.business = info;   // a started meeting stays only for its agenda
     } else if (!out.next) {
       out.next = info;
     }
@@ -1117,6 +1204,6 @@ function splitBullets_(text) {
 
 // Makes every screen show fresh data right away (for example after editing a sheet).
 function refreshAppNow() {
-  CacheService.getScriptCache().removeAll(['meetEvents', 'home', 'homeOld', 'news', 'holiday'].concat(calendarCacheKeys_()));
+  CacheService.getScriptCache().removeAll(['meetEvents', 'home', 'homeOld', 'news', 'holiday', 'agendas'].concat(calendarCacheKeys_()));
   console.log('Cleared. The app will read the sheets fresh on the next open.');
 }

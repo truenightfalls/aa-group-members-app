@@ -134,6 +134,7 @@
   .uprow .ico { width: 36px; height: 36px; border-radius: 10px; flex-shrink: 0; }
   .uprow .bizt { min-width: 0; line-height: 1.35; }
   .uprow .bizt b { font-size: 17px; }
+  .uprow .eyebrow { font-size: 14px; font-weight: bold; letter-spacing: .08em; text-transform: uppercase; color: var(--body); }
   .uprow.biz { background: #FFF3D6; }
   .uprow.biz .ico { background: #FFCA66; }
   /* Home fills the window. fitHome() adds .snug, then .tight, only when it would not fit. */
@@ -428,6 +429,7 @@
   .check { display: flex; align-items: center; gap: 8px; min-height: 48px; font-size: 15px; font-weight: bold; color: var(--ink); white-space: nowrap; cursor: pointer; }
   .check input { width: 22px; height: 22px; margin: 0; accent-color: var(--btn); }
 </style>
+<?!= themeCss ?>
 </head>
 <body>
 <div class="app">
@@ -462,7 +464,12 @@ var GROUP_NAME = <?= groupName ?>;
 var SHORT_NAME = <?= shortName ?>;
 var FOOTER = <?= footer ?>;
 
-var CALENDAR_LINK = function () { return ''; };
+// The "Add our calendar" button, when the screen's data came with a calendar (CALENDAR_ID in Settings.gs).
+var CALENDAR_LINK = function (d) {
+  if (!d || !d.calendarId) return '';
+  return '<a class="btn2" href="https://calendar.google.com/calendar/render?cid=' + encodeURIComponent(d.calendarId) +
+    '" target="_blank" rel="noopener">Add our calendar to Google Calendar</a>';
+};
 
 var ICON = {
   seventh: '<path d="M12 20s-7.5-4.6-7.5-10A4.2 4.2 0 0 1 12 7.4 4.2 4.2 0 0 1 19.5 10c0 5.4-7.5 10-7.5 10z"/>',
@@ -516,6 +523,7 @@ var SCREENS = {
   practices: { title: 'Current Practices', fn: 'getPractices', render: renderPractices },
   celebrants: { title: 'Celebrants This Month', fn: 'getCelebrants', render: renderCelebrants },
   business: { title: 'Group Business', local: true, render: renderBusiness },
+  agenda: { title: 'Business Meeting Agenda', fn: 'getAgenda', render: renderAgenda },
   holiday: { title: 'Holiday Alkathons', fn: 'getHoliday', render: renderHoliday },
   resources: { title: 'Resources', local: true, render: renderResources },
   seventh: { title: '7th Tradition', fn: 'getSeventh', render: renderSeventh },
@@ -590,7 +598,7 @@ function renderCode(msg) {
 // this only hides the buttons that would lead there.
 var GUEST = false;
 try { GUEST = localStorage.getItem('membersAppGuest') === '1'; } catch (e) {}
-var MEMBER_SCREENS = { positions: 1, business: 1, guide: 1, treasury: 1, minutes: 1, motions: 1, practices: 1, whatsapp: 1, post: 1 };
+var MEMBER_SCREENS = { positions: 1, business: 1, guide: 1, treasury: 1, minutes: 1, motions: 1, practices: 1, whatsapp: 1, post: 1, agenda: 1 };
 function setGuest(v) {
   GUEST = !!v;
   try { if (GUEST) localStorage.setItem('membersAppGuest', '1'); else localStorage.removeItem('membersAppGuest'); } catch (e) {}
@@ -1010,7 +1018,7 @@ function drawCalendar() {
       '<span class="main"><span class="lvl" style="color:' + k.color + ';border-color:' + k.color + '">' + esc(ours ? 'Our meeting' : x.type) + '</span>' + title +
       (x.time || x.place ? '<span class="s">' + esc([x.time, x.place].filter(Boolean).join(' · ')) + '</span>' : '') + '</span></div>';
   }).join('') + '</div>';
-  if (CALENDAR_LINK) html += CALENDAR_LINK();
+  html += CALENDAR_LINK(d);
   content.innerHTML = html;
 }
 document.addEventListener('click', function (e) {
@@ -1085,7 +1093,7 @@ var HOME_SHAPE = '<div class="uprow">' + sk('36px', 36) + '<div class="skcol">' 
 function upRow(icon, title, sub, more) {
   var tag = more && more.go ? 'button type="button" data-go="' + more.go + '"' : 'div';
   return '<' + tag + ' class="uprow' + (more && more.biz ? ' biz' : '') + (more && more.alert ? ' alert' : '') + '"><span class="ico">' + svg(icon, more && more.alert ? '#FFFFFF' : more && more.biz ? '#111111' : '', 20) + '</span>' +
-    '<span class="bizt"><b>' + esc(title) + '</b><small>' + esc(sub) + '</small></span>' + (more && more.go ? svg('chev', '#2484C6', 18, 2.5) : '') + '</' + tag.split(' ')[0] + '>';
+    '<span class="bizt">' + (more && more.top ? '<span class="eyebrow">' + esc(more.top) + '</span>' : '') + '<b>' + esc(title) + '</b><small>' + esc(sub) + '</small></span>' + (more && more.go ? svg('chev', '#2484C6', 18, 2.5) : '') + '</' + tag.split(' ')[0] + '>';
 }
 // Guests see only the tiles they can open.
 function homeTiles(keys) {
@@ -1136,16 +1144,20 @@ function applyMeeting(m) {
   if (!el) return;
   var now = Date.now();
   var next = m.nextMeeting && !(m.nextMeeting.ms && m.nextMeeting.ms < now) ? m.nextMeeting : null;
-  var biz = m.business && !(m.business.ms && m.business.ms < now) ? m.business : null;
+  // A business meeting with an agenda stays up while the meeting is on.
+  var biz = m.business && !((m.business.until || m.business.ms) < now) ? m.business : null;
+  var agenda = !!(biz && biz.agenda && !GUEST);
+  var bizGo = agenda ? 'agenda' : 'calendar';
   var home = readCache('getHome') || {};
   var bizElection = biz && home.nextElection && biz.date === home.nextElection;
   var out = '';
   var meeting = 'Business meeting' + (bizElection ? ' + elections' : '');
   if (next && biz && next.date === biz.date) {   // same night: one line covers both
-    out = upRow('business', next.date + ' \u00B7 ' + next.time, (next.type || 'Regular meeting') + ', then ' + meeting.toLowerCase(), { biz: true, go: 'calendar' });
+    out = upRow('business', next.date + ' \u00B7 ' + next.time, agenda ? 'See the business agenda' : (next.type || 'Regular meeting') + ', then ' + meeting.toLowerCase(), { biz: true, go: bizGo, top: agenda ? meeting : '' });
   } else {
     var nextRow = next ? upRow('events', next.date + ' \u00B7 ' + next.time, next.type ? 'Next: ' + next.type : 'Next meeting', { go: 'calendar' }) : '';
-    var bizRow = biz ? upRow('business', meeting + ' ' + biz.date, biz.time, { biz: true, go: 'calendar' }) : '';
+    var bizRow = !biz ? '' : agenda ? upRow('business', biz.date + ' \u00B7 ' + biz.time, 'See the business agenda', { biz: true, go: bizGo, top: meeting })
+      : upRow('business', meeting + ' ' + biz.date, biz.time, { biz: true, go: bizGo });
     out = next && biz && biz.ms < next.ms ? bizRow + nextRow : nextRow + bizRow;
   }
   el.innerHTML = out;
@@ -1232,7 +1244,7 @@ function renderResources() {
         '<div class="main"><span class="t">' + esc(l[0]) + '</span><span class="s">' + esc(l[1]) + '</span></div>' + svg('chev', '#2484C6', 18, 2.5) + '</a>';
     }).join('') + '</div></section>';
   }).join('') +
-    '<div class="foot">' + esc(FOOTER) + '</div>';
+    '<div class="foot">' + esc(FOOTER) + (OPT.version ? '<br>App version ' + esc(OPT.version) : '') + '</div>';
 }
 
 // ---------- Service positions ----------
@@ -1341,7 +1353,7 @@ function eventsNote(d) {
 }
 function renderEvents(d) {
   var ev = splitEvents(d);
-  content.innerHTML = '<button type="button" class="btnsolid" data-go="calendar" style="border:0;cursor:pointer;font-family:inherit">' + svg('events', '#FFFFFF', 18) + 'Month calendar</button>' + eventsNote(d) +
+  content.innerHTML = '<button type="button" class="btnsolid" data-go="calendar" style="border:0;cursor:pointer;font-family:inherit">' + svg('events', '#FFFFFF', 18) + 'Month calendar</button>' + CALENDAR_LINK(d) + eventsNote(d) +
     '<div class="evhead"><span class="label">Local</span>' +
     (ev.far.length ? '<button type="button" class="farbtn" data-go="farevents">Farther away (' + ev.far.length + ')' + svg('chev', '#2484C6', 16, 2.5) + '</button>' : '') + '</div>' +
     (ev.local.map(eventCard).join('') || '<div class="card pad">No local events right now. Check back soon.</div>');
@@ -1541,6 +1553,34 @@ function drawMotions(q) {
 function renderBusiness() {
   content.innerHTML = '<div class="note">' + (OPT.contribute ? 'What each position does, treasury' : 'Treasury') + ', minutes, and the Books our group conscience keeps.</div>' +
     tileGrid(['guide', 'treasury', 'minutes', 'motions', 'practices'].filter(function (k) { return k !== 'guide' || OPT.contribute; }), 'grid grid2');   // without contributions, Position Guide is on Home
+}
+
+// ---------- Business meeting agenda ----------
+// Typed into the Agendas tab. Lines starting "# " are headings and lines starting "- " are list items.
+// A cell holding only a web address becomes a button that opens that document.
+function renderAgenda(d) {
+  var text = String(d.text || '').trim();
+  if (!text) { content.innerHTML = '<div class="card pad">No agenda is posted yet. It shows here the week before the business meeting.</div>'; return; }
+  var banner = '<div class="banner"><span class="eyebrow">Business meeting</span><span class="big">' + esc(d.date + ' \u00B7 ' + d.time) + '</span></div>';
+  if (/^https:\/\/\S+$/i.test(text)) {
+    content.innerHTML = banner + '<a class="btn2" href="' + esc(text) + '" target="_blank" rel="noopener">Open the agenda</a>' +
+      '<div class="foot">Members only.</div>';
+    return;
+  }
+  var body = '', list = false;
+  text.split('\n').forEach(function (line) {
+    var item = line.match(/^(\s*)- (.*)$/);
+    if (item) {
+      if (!list) { body += '<ul class="bul">'; list = true; }
+      body += '<li' + (item[1] ? ' style="margin-left:18px"' : '') + '>' + esc(item[2]) + '</li>';
+      return;
+    }
+    if (list) { body += '</ul>'; list = false; }
+    if (/^(# |\d{1,2}\. )/.test(line)) body += '<div class="label">' + esc(line.replace(/^# /, '')) + '</div>';
+    else if (line.trim()) body += '<div style="font-size:16px">' + esc(line) + '</div>';
+  });
+  if (list) body += '</ul>';
+  content.innerHTML = banner + '<div class="card pad">' + body + '</div><div class="foot">Members only.</div>';
 }
 
 // ---------- 7th Tradition ----------

@@ -68,7 +68,7 @@ Google adds the ".gs" and ".html" endings for you. Click the **Save** icon when 
 
 ## Part 2: Fill in your group's details (10 minutes)
 
-1. Click **Settings.gs** in the file list. This is the only code file you edit.
+1. Click **Settings.gs** in the file list. This is the only code file you need to edit. To change the look, see [Change the colors and logo](#change-the-colors-and-logo).
 2. Change the words between the quote marks. Leave the quote marks and commas where they are. For example:
 
    `GROUP_NAME: 'Your Group Name',` becomes `GROUP_NAME: 'Sunrise Group',`
@@ -204,6 +204,73 @@ To turn it off, delete GUEST_CODE. A phone using it goes back to the code screen
 **Each December.** Setup made tabs for two years in Service Commitments. When you need the next one, duplicate a tab, name it for the new year, and replace the names and election dates.
 
 **Northern New Jersey groups.** The app can also list events from nnjaa.org every morning. In Settings.gs, set **PULL_NNJAA_EVENTS** to `true` and fill in **MY_TOWNS** and **MY_DISTRICTS** with your own. **MY_KEYWORDS** also keeps any event that mentions words you choose. Save, run **startEventPull** once from Setup.gs, and publish a new version as described above. To stop, set it to `false`, save, run **stopEventPull**, and publish again.
+
+## Change the colors and logo
+
+The app looks fine without any changes, so skip this unless you want your own look. You don't need it to set up the app.
+
+**Keep a note of every change you make here.** Pasting a newer version over Index.html or Code.gs puts the original colors and logo back, and you'll have to make your changes again.
+
+### Colors
+
+A color is written as a code like `#2484C6`. Search the web for "color picker" to find the code for any color. To change one, open **Index.html**, edit the code, save, and then publish a new version (see **Change a setting** above). Keep the `#` and the semicolon.
+
+The main colors are in the lines that start with `:root`, near the top of the file:
+
+| Name | What it colors | Starts as |
+|---|---|---|
+| `--btn` | Main buttons | `#111111` (black) |
+| `--btnhover` | A main button with the mouse over it | `#000000` |
+| `--yellow` | Words on main buttons | `#FFCA66` (gold) |
+| `--teal` | Links and accent text. The name says teal, but it starts as black. | `#111111` |
+| `--link` | Words on outlined buttons | `#111111` |
+| `--tint` | Home screen tiles and soft highlights | `#FFF3D6` (cream) |
+| `--pill` | Thin outlines | `#FFCA66` (gold) |
+| `--blue` | Most small icons and arrows | `#2484C6` |
+
+- **Page background:** change `--page` in the line that reads `:root { --page: #FFFFFF; --soft: #F4F6F8; }`, farther down. It overrides the one near the top.
+- **Dark mode:** phones set to dark use their own set. Find `prefers-color-scheme: dark` and edit the `:root` line just under it. Check both light and dark after a change.
+- **The stripe across the top:** search for `class="rainbow"` and change the three codes under it.
+- **Other spots:** some things have their own colors, such as the Newcomer Packet tile, the share buttons, the eye button on the code screen and the selected tab at the bottom. To change one color everywhere, use the editor's find and replace (Ctrl+H on Windows, Option+Command+F on a Mac). For example, replace every `#0E7490` to recolor the blue-green share buttons.
+
+Pick colors that are easy to read. Dark words belong on light backgrounds, and light words on dark ones.
+
+### Logo
+
+The logo at the top of the app is a circle with your initials. The initials come from **SHORT_NAME** in Settings.gs.
+
+- **To change its colors,** open **Code.gs** and find the word **Logo**. The first `fill` is the circle, `stroke` is the ring and the last `fill` is the initials.
+- **To use your own picture,** put it somewhere on the web where anyone can open it, such as your group's website. In Code.gs, replace everything from `get LOGO_URL()` through `'</text></svg>'); },` with this one line, using your picture's address:
+
+   `LOGO_URL: 'https://example.org/logo.png',`
+
+  Use a square picture, and keep the comma at the end.
+
+Save and publish a new version. This changes the logo inside the app. It does not change the icon on a phone's home screen.
+
+## Adding buttons or features with an AI assistant
+
+If you want something the app doesn't do, such as another button, an AI assistant like Claude or ChatGPT can help you write the code. It can make mistakes, so test everything before members see it.
+
+**What to give it**
+- The code files: Code.gs, Setup.gs, Index.html and appsscript.json. It may also need Settings.gs. Blank out your email address, payment link and WhatsApp link first.
+- Never give it your filled-in sheets, phone list, group codes, or screenshots that show members.
+
+**What to ask for**
+
+Say what the button should do and where it should go. Then add:
+
+> Change as little as possible and tell me which files you changed. Don't add new permissions unless you tell me why. Anyone who has the app's link can read Index.html before typing the code, and can run any function in the .gs files whose name doesn't end with an underscore. Keep private links and information out of Index.html, send new requests through the api function in Code.gs, which checks the group code, and end every other new function name with an underscore.
+
+**Test before members see it**
+1. Copy the current files somewhere safe, so you can put them back.
+2. Paste in the changes and save.
+3. Click **Deploy**, then **Test deployments**, and open the web app address shown there. It runs your saved code, and members still see the old version. It uses your real sheets, so delete any test entries afterward.
+4. When it works, publish a new version (see **Change a setting**).
+
+If something breaks after you publish, click **Deploy**, **Manage deployments**, the pencil, choose the earlier number under **Version**, and click **Deploy**.
+
+As with color changes, a newer version of the app will replace your additions. Keep a note of them so you can add them again.
 
 ## If something goes wrong
 

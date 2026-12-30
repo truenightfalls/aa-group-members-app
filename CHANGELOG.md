@@ -2,18 +2,16 @@
 
 The version you have is at the bottom of the Resources screen. To update, see [Updating your app](README.md#updating-your-app).
 
-## 1.1.0 (not released yet)
+## 1.1.0 (December 29, 2026)
 
 **New**
-- Business meeting agenda: type it into the new Agendas tab, and members see it at the top of Home from a week before the meeting.
 - An optional "Add our calendar to Google Calendar" button (CALENDAR_ID).
 - Colors, the top stripe and the logo are now set in Settings.gs, so updates keep them.
 - The version number shows at the bottom of the Resources screen.
 - The guide explains how to update, with or without Claude.
 
 **To update**
-- Replace Code.gs, Setup.gs and Index.html. Keep your Settings.gs. appsscript.json didn't change, and there are no new permissions.
-- For the agenda: choose **addAgendaTab** in Setup.gs and click **Run** once.
+- Replace Code.gs and Index.html (Setup.gs didn't change). Keep your Settings.gs. appsscript.json didn't change, and there are no new permissions.
 - Optional new Settings.gs lines: CALENDAR_ID, LOGO_URL, LOGO_COLORS, COLORS, DARK_COLORS, STRIPE_COLORS. Copy them from the new Settings.gs if you want them.
 - If you changed colors or the logo in Index.html or Code.gs, put those codes in Settings.gs before you replace the files.
 

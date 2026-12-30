@@ -113,7 +113,6 @@ Open the new folder in Google Drive. It has six sheets. Start with **App Data** 
 | Our Events | **Level** is Group, District, Area or Region. An event disappears after its date. |
 | Holiday Events | Optional. While it has upcoming rows, a Holiday Alkathons button shows on the home screen. **Time** is the text people read. **Start Time** and **End Time** are for the Add to calendar button. |
 | Minutes | Date, title and a link to the document. See the note below. |
-| Agendas | Optional. One row per business meeting. See [Business meeting agenda](#business-meeting-agenda). |
 | Events from nnjaa.org, Meta | Leave these alone. The app uses them. |
 
 **Weekly Meetings example.** Leave **Which weeks** blank for a meeting held every week. For anything else, type the weeks of the month: 1, 2, 3, 4, 5 or last.
@@ -130,15 +129,6 @@ Open the new folder in Google Drive. It has six sheets. Start with **App Data** 
 - Include **Anniversary** or **Celebration** in the name, and the date shows on the Celebrants screen.
 
 **Minutes links.** Members can only open a document you've shared. "Anyone with the link" works for everybody, and it also means anyone who gets that link can read it. Keep full names, phone numbers and personal matters out of minutes you share this way, or leave this tab empty.
-
-### Business meeting agenda
-
-Optional. In the **Agendas** tab, type the meeting's **Date** and put the agenda in the **Agenda** cell. From a week before the meeting, members see **See the business agenda** at the top of Home, and it stays up for two hours after the meeting starts. Non-members don't see it.
-
-- The date must match a meeting in Weekly Meetings whose name includes **Business Meeting**.
-- Start a heading line with `# ` and a list item with `- `. Press Alt+Enter (Option+Return on a Mac) for a new line inside the cell.
-- To use a document instead, put only its web address in the cell. Members can open it only if you've shared it with them.
-- Use first names and last initials only.
 
 ### The other five sheets
 

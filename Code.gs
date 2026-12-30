@@ -135,7 +135,7 @@ function api(name, code, arg) {
     getPhone: getPhone_, getCelebrants: getCelebrants_, getEvents: getEvents_, getNews: getNews_,
     getMinutes: getMinutes_, getMotions: getMotions_, getPractices: getPractices_,
     getHoliday: getHoliday_, getMeeting: getMeeting_, getSeventh: getSeventh_,
-    getCalendar: getCalendar_, postAnnouncement: postAnnouncement_, getAgenda: getAgenda_
+    getCalendar: getCalendar_, postAnnouncement: postAnnouncement_
   };
   const fn = screens[name];
   if (!fn) return { error: 'Unknown screen.' };
@@ -280,8 +280,6 @@ function getMeeting_() {
 //   Skip dates: dates the meeting is not held, such as 12/25/2026.
 const BUSINESS_NOTICE_DAYS = 10;
 const MEETING_CACHE_SECONDS = 900;   // 15 minutes
-const AGENDA_NOTICE_DAYS = 7;   // the agenda opens from a week before the business meeting
-const AGENDA_STAYS_HOURS = 2;   // and stays up while the meeting is on
 const WEEKDAYS = ['sunday', 'monday', 'tuesday', 'wednesday', 'thursday', 'friday', 'saturday'];
 
 function readSchedule_() {
@@ -315,31 +313,6 @@ function meetingsBetween_(year, month0, date, days) {
   return list.sort(function (a, b) { return a.s - b.s; });
 }
 
-// The agenda typed for a business meeting that starts at this time, or ''. It comes from the Agendas tab.
-function agendaFor_(ms) {
-  try {
-    const rows = cached_('agendas', function () { return { rows: readTab_('Agendas') }; }, NEWS_CACHE_SECONDS).rows;
-    const day = function (d) { return Utilities.formatDate(d, CONFIG.TIME_ZONE, 'yyyy-MM-dd'); };
-    const want = day(new Date(ms));
-    const hit = rows.filter(function (r) {
-      const d = parseUsDate_(r['Date']);
-      return d && r['Agenda'] && day(d) === want;
-    })[0];
-    return hit ? hit['Agenda'] : '';
-  } catch (e) {
-    console.error(e);
-    return '';
-  }
-}
-
-// Members only: it isn't in GUEST_SCREENS, so a guest code gets nothing.
-function getAgenda_() {
-  return safe_(function () {
-    const b = readNextMeeting_().business;
-    return b && b.agenda ? { date: b.date, time: b.time, text: agendaFor_(b.ms) } : { text: '' };
-  });
-}
-
 function meetingEvents_() {
   const cache = CacheService.getScriptCache();
   const hit = cache.get('meetEvents');
@@ -354,18 +327,10 @@ function readNextMeeting_() {
   const fmt = function (ms, f) { return Utilities.formatDate(new Date(ms), CONFIG.TIME_ZONE, f); };
   const out = {};
   meetingEvents_().forEach(function (e) {
-    const business = /business meeting/i.test(e.t);
-    // A business meeting with an agenda stays up while the meeting is on.
-    const until = e.s + (business ? AGENDA_STAYS_HOURS * 3600000 : 0);
-    if (until < now) return;
+    if (e.s < now) return;
     const info = { date: fmt(e.s, 'EEE, MMM d'), time: fmt(e.s, 'h:mm a'), type: e.t.split(/\s+-\s+/)[0], ms: e.s };
-    if (business) {
-      if (out.business || (e.s - now) > (isDemo_() ? 35 : BUSINESS_NOTICE_DAYS) * 86400000) return;
-      if ((e.s - now) <= (isDemo_() ? 35 : AGENDA_NOTICE_DAYS) * 86400000 && agendaFor_(e.s)) {
-        info.agenda = true;
-        info.until = until;
-      }
-      if (e.s >= now || info.agenda) out.business = info;   // a started meeting stays only for its agenda
+    if (/business meeting/i.test(e.t)) {
+      if (!out.business && (e.s - now) <= (isDemo_() ? 35 : BUSINESS_NOTICE_DAYS) * 86400000) out.business = info;
     } else if (!out.next) {
       out.next = info;
     }
@@ -1204,6 +1169,6 @@ function splitBullets_(text) {
 
 // Makes every screen show fresh data right away (for example after editing a sheet).
 function refreshAppNow() {
-  CacheService.getScriptCache().removeAll(['meetEvents', 'home', 'homeOld', 'news', 'holiday', 'agendas'].concat(calendarCacheKeys_()));
+  CacheService.getScriptCache().removeAll(['meetEvents', 'home', 'homeOld', 'news', 'holiday'].concat(calendarCacheKeys_()));
   console.log('Cleared. The app will read the sheets fresh on the next open.');
 }

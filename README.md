@@ -6,6 +6,8 @@ You can also give people who aren't members [a second code](#a-second-code-for-p
 
 It runs free on your group's own Google account, and you update it by typing in Google Sheets. You don't need to know how to code. Plan on about an hour, plus time to type in your phone list.
 
+Already using it? See [Updating your app](#updating-your-app). [CHANGELOG.md](CHANGELOG.md) lists what each version changed.
+
 This was made by A.A. members to share with other groups. It is not an official A.A. product. Take it to your group conscience before you put anyone's information in it.
 
 ## Sample files
@@ -138,6 +140,8 @@ Open the new folder in Google Drive. It has six sheets. Start with **App Data** 
 | Book of Motions | Number, date, motion, and Passed or Failed. |
 | Book of Current Practices | Motion number, date, type, the practice, and any notes. |
 
+**Add our calendar.** If your group has a public Google Calendar, paste its ID into CALENDAR_ID in Settings.gs, and members get a button to add it on the Events and calendar screens. In Google Calendar, the ID is under the calendar's settings, **Integrate calendar**. The app's own meeting dates still come from Weekly Meetings.
+
 **Optional buttons.** SHOW_SHEET_LINKS in Settings.gs adds buttons that open the full register, Book of Motions and Book of Current Practices. Turn it on only if you've shared those three sheets with your members, and never share App Data.
 
 ## Part 5: Turn the app on (5 minutes)
@@ -157,7 +161,7 @@ Give members the link and the code. The code screen shows how to save the app to
 
 Members may see a line from Google saying the app was made by a Google Apps Script user. That's normal.
 
-**WhatsApp chat.** To share a group chat, paste its invite link into WHATSAPP_LINK in Settings.gs. It shows at the top of Phone List with a QR code and a Share button, only after the group code. Anyone who gets the link can ask to join, so turn on member approval in WhatsApp. If you're updating an older copy, paste the new Code.gs and Index.html and add that line to Settings.gs.
+**WhatsApp chat.** To share a group chat, paste its invite link into WHATSAPP_LINK in Settings.gs. It shows at the top of Phone List with a QR code and a Share button, only after the group code. Anyone who gets the link can ask to join, so turn on member approval in WhatsApp.
 
 **7th Tradition button.** Fill in CONTRIBUTION_LINK in Settings.gs. The 7th Tradition screen fits on one phone screen: a note that contributions come from A.A. members only, a button to pay from your own phone, a QR code another member can scan, and **Share the link**. A venmo.com link also shows the Venmo mark in the code.
 
@@ -191,15 +195,11 @@ This is optional. Someone who types it gets the app without Group Business (and 
 
 Use a number that's hard to guess, not 1234 or a year. Ten wrong tries lock the app for an hour, but a short or common number can still be guessed. If you print it on a flyer, anyone who sees the flyer can open the phone list.
 
-**Updating an older copy.** Paste the new Code.gs and Index.html over the old ones, then deploy a new version as described under **Get a newer version of the app**.
-
 To turn it off, delete GUEST_CODE. A phone using it goes back to the code screen. Members who typed it by mistake can tap **Members: enter the member code** at the bottom of Home.
 
 **Change a setting.** Edit Settings.gs, save, then click **Deploy**, **Manage deployments**, the pencil, set **Version** to **New version**, and click **Deploy**. Don't choose New deployment, because that makes a different link.
 
-**Get a newer version of the app.** Paste the new Code.gs, Setup.gs and Index.html over the old ones. Keep your own Settings.gs unless the update says otherwise. Then follow the same Manage deployments steps. Don't run setupApp again.
-
-**Adding the calendar and member announcements to an older copy.** Also paste the new appsscript.json. In Settings.gs, add the line `ADMIN_EMAIL: 'you@example.com',` under CONTRIBUTION_LINK. In Setup.gs, choose **startPostReminders**, click **Run** and allow the permission. Then publish a new version.
+**Get a newer version of the app.** See [Updating your app](#updating-your-app).
 
 **Each December.** Setup made tabs for two years in Service Commitments. When you need the next one, duplicate a tab, name it for the new year, and replace the names and election dates.
 
@@ -207,46 +207,52 @@ To turn it off, delete GUEST_CODE. A phone using it goes back to the code screen
 
 ## Change the colors and logo
 
-The app looks fine without any changes, so skip this unless you want your own look. You don't need it to set up the app.
+The app looks fine without any changes, so skip this unless you want your own look. Everything here is in **Settings.gs**, so it stays put when you update the app. After a change, save and publish a new version (see **Change a setting** above).
 
-**Keep a note of every change you make here.** Pasting a newer version over Index.html or Code.gs puts the original colors and logo back, and you'll have to make your changes again.
+A color is written as a code like `#2484C6`. Search the web for "color picker" to find the code for any color. Leave a color as `''` to keep the original. A mistyped code is ignored.
 
-### Colors
-
-A color is written as a code like `#2484C6`. Search the web for "color picker" to find the code for any color. To change one, open **Index.html**, edit the code, save, and then publish a new version (see **Change a setting** above). Keep the `#` and the semicolon.
-
-The main colors are in the lines that start with `:root`, near the top of the file:
-
-| Name | What it colors | Starts as |
+| Name in COLORS | What it colors | Starts as |
 |---|---|---|
-| `--btn` | Main buttons | `#111111` (black) |
-| `--btnhover` | A main button with the mouse over it | `#000000` |
-| `--yellow` | Words on main buttons | `#FFCA66` (gold) |
-| `--teal` | Links and accent text. The name says teal, but it starts as black. | `#111111` |
-| `--link` | Words on outlined buttons | `#111111` |
-| `--tint` | Home screen tiles and soft highlights | `#FFF3D6` (cream) |
-| `--pill` | Thin outlines | `#FFCA66` (gold) |
-| `--blue` | Most small icons and arrows | `#2484C6` |
+| `buttons` | Main buttons | black |
+| `buttonText` | Words on main buttons | gold |
+| `links` | Links and accent text | black |
+| `tiles` | Home screen tiles and soft highlights | cream |
+| `outlines` | Thin outlines | gold |
+| `icons` | Most small icons and arrows | blue |
+| `background` | Page background | white |
 
-- **Page background:** change `--page` in the line that reads `:root { --page: #FFFFFF; --soft: #F4F6F8; }`, farther down. It overrides the one near the top.
-- **Dark mode:** phones set to dark use their own set. Find `prefers-color-scheme: dark` and edit the `:root` line just under it. Check both light and dark after a change.
-- **The stripe across the top:** search for `class="rainbow"` and change the three codes under it.
-- **Other spots:** some things have their own colors, such as the Newcomer Packet tile, the share buttons, the eye button on the code screen and the selected tab at the bottom. To change one color everywhere, use the editor's find and replace (Ctrl+H on Windows, Option+Command+F on a Mac). For example, replace every `#0E7490` to recolor the blue-green share buttons.
+- **Dark mode:** phones set to dark use **DARK_COLORS**, which has the same names. Check both light and dark after a change.
+- **The stripe across the top:** list your colors in **STRIPE_COLORS**, such as `['#B91C1C', '#FFFFFF', '#1D4ED8']`.
+- **Logo:** by default it's a circle with the initials from SHORT_NAME. Change its colors in **LOGO_COLORS**, or put the address of a square picture anyone can open in **LOGO_URL**. This changes the logo inside the app, not the icon on a phone's home screen.
 
-Pick colors that are easy to read. Dark words belong on light backgrounds, and light words on dark ones.
+A few things keep their own colors, such as the Newcomer Packet tile, the share buttons and the selected tab at the bottom. Changing those means editing Index.html, and you'd have to keep track of that change when you update. Pick colors that are easy to read: dark words on light backgrounds, and light words on dark ones.
 
-### Logo
+## Updating your app
 
-The logo at the top of the app is a circle with your initials. The initials come from **SHORT_NAME** in Settings.gs.
+The version you have is at the bottom of the **Resources** screen. No number there means 1.0.0 or older. [CHANGELOG.md](CHANGELOG.md) says what each version changed and whether it needs an extra step. You don't have to update. Your app keeps working as it is.
 
-- **To change its colors,** open **Code.gs** and find the word **Logo**. The first `fill` is the circle, `stroke` is the ring and the last `fill` is the initials.
-- **To use your own picture,** put it somewhere on the web where anyone can open it, such as your group's website. In Code.gs, replace everything from `get LOGO_URL()` through `'</text></svg>'); },` with this one line, using your picture's address:
+**By hand**
+1. Read the CHANGELOG entries newer than your version.
+2. Keep a copy of your current files, so you can go back.
+3. If you never edited Code.gs, Setup.gs or Index.html, paste the new ones over the old ones. **Keep your own Settings.gs** and add any new lines the CHANGELOG names. If you did edit them, use an assistant as below, or your changes will be lost.
+4. Do any extra step the CHANGELOG names.
+5. Click **Deploy**, **Manage deployments**, the pencil, set **Version** to **New version**, and click **Deploy**. Your link stays the same. Don't run setupApp again.
 
-   `LOGO_URL: 'https://example.org/logo.png',`
+### Updating with Claude
 
-  Use a square picture, and keep the comma at the end.
+Claude can tell you what's new, help you decide, and fit the update around your own changes. Copy this and send it, with your current Code.gs, Setup.gs, Index.html, appsscript.json and Settings.gs attached. Blank out your email addresses, payment link and WhatsApp link in Settings.gs first.
 
-Save and publish a new version. This changes the logo inside the app. It does not change the icon on a phone's home screen.
+> My A.A. group uses the members app from https://github.com/truenightfalls/aa-group-members-app. Pull the latest version and help me decide whether to update.
+>
+> 1. Find which version I have. Read CHANGELOG.md, tell me in plain words what's new since then and any extra steps, and ask me what I want before going on.
+> 2. Compare my files with the original files for my version (the GitHub tag, such as v1.0.0) so you know which changes are mine. Keep my changes and my Settings.gs values, and only add the new settings lines.
+> 3. If an update touches something I changed, show me both and ask me which to keep. Don't guess.
+> 4. Show me what will change before you change anything, and tell me if it needs a new Google permission.
+> 5. Don't publish until I say "publish". Publish as a new version of my existing deployment so my link stays the same.
+>
+> Never ask me for my filled-in sheets, phone list or group codes.
+
+In a regular chat, Claude gives you the changed files and you paste them into script.google.com. If Claude can't open the GitHub link, download the repository with **Code**, then **Download ZIP**, and attach that too. Claude can make mistakes, so try the app with **Deploy**, **Test deployments** before you publish.
 
 ## Adding buttons or features with an AI assistant
 
@@ -270,7 +276,7 @@ Say what the button should do and where it should go. Then add:
 
 If something breaks after you publish, click **Deploy**, **Manage deployments**, the pencil, choose the earlier number under **Version**, and click **Deploy**.
 
-As with color changes, a newer version of the app will replace your additions. Keep a note of them so you can add them again.
+Pasting a newer version over these files by hand removes your additions. Keep a note of them, and see [Updating with Claude](#updating-with-claude).
 
 ## If something goes wrong
 

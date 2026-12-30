@@ -428,6 +428,7 @@
   .check { display: flex; align-items: center; gap: 8px; min-height: 48px; font-size: 15px; font-weight: bold; color: var(--ink); white-space: nowrap; cursor: pointer; }
   .check input { width: 22px; height: 22px; margin: 0; accent-color: var(--btn); }
 </style>
+<?!= themeCss ?>
 </head>
 <body>
 <div class="app">
@@ -462,7 +463,12 @@ var GROUP_NAME = <?= groupName ?>;
 var SHORT_NAME = <?= shortName ?>;
 var FOOTER = <?= footer ?>;
 
-var CALENDAR_LINK = function () { return ''; };
+// The "Add our calendar" button, when the screen's data came with a calendar (CALENDAR_ID in Settings.gs).
+var CALENDAR_LINK = function (d) {
+  if (!d || !d.calendarId) return '';
+  return '<a class="btn2" href="https://calendar.google.com/calendar/render?cid=' + encodeURIComponent(d.calendarId) +
+    '" target="_blank" rel="noopener">Add our calendar to Google Calendar</a>';
+};
 
 var ICON = {
   seventh: '<path d="M12 20s-7.5-4.6-7.5-10A4.2 4.2 0 0 1 12 7.4 4.2 4.2 0 0 1 19.5 10c0 5.4-7.5 10-7.5 10z"/>',
@@ -1010,7 +1016,7 @@ function drawCalendar() {
       '<span class="main"><span class="lvl" style="color:' + k.color + ';border-color:' + k.color + '">' + esc(ours ? 'Our meeting' : x.type) + '</span>' + title +
       (x.time || x.place ? '<span class="s">' + esc([x.time, x.place].filter(Boolean).join(' · ')) + '</span>' : '') + '</span></div>';
   }).join('') + '</div>';
-  if (CALENDAR_LINK) html += CALENDAR_LINK();
+  html += CALENDAR_LINK(d);
   content.innerHTML = html;
 }
 document.addEventListener('click', function (e) {
@@ -1232,7 +1238,7 @@ function renderResources() {
         '<div class="main"><span class="t">' + esc(l[0]) + '</span><span class="s">' + esc(l[1]) + '</span></div>' + svg('chev', '#2484C6', 18, 2.5) + '</a>';
     }).join('') + '</div></section>';
   }).join('') +
-    '<div class="foot">' + esc(FOOTER) + '</div>';
+    '<div class="foot">' + esc(FOOTER) + (OPT.version ? '<br>App version ' + esc(OPT.version) : '') + '</div>';
 }
 
 // ---------- Service positions ----------
@@ -1341,7 +1347,7 @@ function eventsNote(d) {
 }
 function renderEvents(d) {
   var ev = splitEvents(d);
-  content.innerHTML = '<button type="button" class="btnsolid" data-go="calendar" style="border:0;cursor:pointer;font-family:inherit">' + svg('events', '#FFFFFF', 18) + 'Month calendar</button>' + eventsNote(d) +
+  content.innerHTML = '<button type="button" class="btnsolid" data-go="calendar" style="border:0;cursor:pointer;font-family:inherit">' + svg('events', '#FFFFFF', 18) + 'Month calendar</button>' + CALENDAR_LINK(d) + eventsNote(d) +
     '<div class="evhead"><span class="label">Local</span>' +
     (ev.far.length ? '<button type="button" class="farbtn" data-go="farevents">Farther away (' + ev.far.length + ')' + svg('chev', '#2484C6', 16, 2.5) + '</button>' : '') + '</div>' +
     (ev.local.map(eventCard).join('') || '<div class="card pad">No local events right now. Check back soon.</div>');

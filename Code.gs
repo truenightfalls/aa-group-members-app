@@ -5,6 +5,9 @@
  * Setup.gs makes the sheets the app reads, and stores their IDs in Script Properties.
  */
 
+// Which version this is. CHANGELOG.md on GitHub says what each version changed.
+const APP_VERSION = '1.1.0';
+
 const IDS = PropertiesService.getScriptProperties().getProperties();
 
 const CONFIG = {
@@ -24,14 +27,57 @@ const CONFIG = {
 
   RECENT_LEDGER_ROWS: 10,
 
-  // Logo: a plain circle with the group's initials.
-  get LOGO_URL() { return 'data:image/svg+xml;base64,' + Utilities.base64Encode(
-    '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 80 80"><circle cx="40" cy="40" r="40" fill="#2484C6"/>' +
-    '<circle cx="40" cy="40" r="33" fill="none" stroke="#FFCA66" stroke-width="3"/>' +
-    '<text x="40" y="47" font-family="Trebuchet MS,Arial" font-size="20" font-weight="bold" fill="#FFFFFF" text-anchor="middle">' +
-    String(SETTINGS.SHORT_NAME).slice(0, 4).replace(/[<>&]/g, '') + '</text></svg>'); },
+  // Logo: your picture from Settings.gs, or a circle with the group's initials.
+  get LOGO_URL() {
+    if (/^https:\/\//i.test(SETTINGS.LOGO_URL || '')) return SETTINGS.LOGO_URL;
+    const c = SETTINGS.LOGO_COLORS || {};
+    return 'data:image/svg+xml;base64,' + Utilities.base64Encode(
+      '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 80 80"><circle cx="40" cy="40" r="40" fill="' + (color_(c.circle) || '#2484C6') + '"/>' +
+      '<circle cx="40" cy="40" r="33" fill="none" stroke="' + (color_(c.ring) || '#FFCA66') + '" stroke-width="3"/>' +
+      '<text x="40" y="47" font-family="Trebuchet MS,Arial" font-size="20" font-weight="bold" fill="' + (color_(c.letters) || '#FFFFFF') + '" text-anchor="middle">' +
+      String(SETTINGS.SHORT_NAME).slice(0, 4).replace(/[<>&]/g, '') + '</text></svg>'); },
   TIME_ZONE: Session.getScriptTimeZone()   // Project Settings > Time zone
 };
+
+// ---------------------------------------------------------------------------
+// Colors from Settings.gs
+// An older Settings.gs has none of these, so every one of them is optional.
+// ---------------------------------------------------------------------------
+
+// '#ABC' or '#AABBCC' as typed, or '' for anything else, so a typo can't break the page.
+function color_(v) {
+  const s = String(v || '').trim();
+  return /^#([0-9a-f]{3}|[0-9a-f]{6})$/i.test(s) ? s : '';
+}
+
+const COLOR_NAMES = {
+  buttons: ['--btn', '--btnhover'], buttonText: ['--yellow'], links: ['--link', '--teal', '--teal-dark'],
+  tiles: ['--tint'], outlines: ['--pill'], icons: ['--blue'], background: ['--page']
+};
+
+// The extra style rules for your colors. Nothing chosen gives ''.
+function themeCss_() {
+  const rules = function (colors, dark) {
+    const c = colors || {};
+    let vars = '';
+    Object.keys(COLOR_NAMES).forEach(function (k) {
+      const v = color_(c[k]);
+      if (v) COLOR_NAMES[k].forEach(function (name) { vars += name + ':' + v + ';'; });
+    });
+    let out = vars ? ':root{' + vars + '}' : '';
+    if (dark && color_(c.buttonText)) out += '.btnsolid{color:' + color_(c.buttonText) + '}';
+    return out ? '@media (prefers-color-scheme: ' + (dark ? 'dark' : 'light') + '){' + out + '}' : '';
+  };
+  let css = rules(SETTINGS.COLORS, false) + rules(SETTINGS.DARK_COLORS, true);
+  const stripe = (SETTINGS.STRIPE_COLORS || []).map(color_).filter(Boolean);
+  if (stripe.length) {
+    const each = 100 / stripe.length;
+    css += '.rainbow{background:linear-gradient(90deg,' + stripe.map(function (v, i) {
+      return v + ' ' + (i * each) + '% ' + ((i + 1) * each) + '%';
+    }).join(',') + ')}.rainbow span{visibility:hidden}';
+  }
+  return css ? '<style>' + css + '</style>' : '';
+}
 
 // ---------------------------------------------------------------------------
 // Page
@@ -53,10 +99,12 @@ function doGet(e) {
   const t = HtmlService.createTemplateFromFile('Index');
   t.logoUrl = CONFIG.LOGO_URL;
   t.appUrl = ScriptApp.getService().getUrl();
+  t.themeCss = themeCss_();
   t.resourcesJson = JSON.stringify({
     intergroupName: SETTINGS.INTERGROUP_NAME, intergroupPhone: SETTINGS.INTERGROUP_PHONE, intergroupSite: SETTINGS.INTERGROUP_WEBSITE,
     site: SETTINGS.GROUP_WEBSITE, newcomer: SETTINGS.NEWCOMER_LINK, professionals: SETTINGS.PROFESSIONALS_LINK,
     contribute: !!SETTINGS.CONTRIBUTION_LINK, timeZone: CONFIG.TIME_ZONE, pullEvents: SETTINGS.PULL_NNJAA_EVENTS,
+    version: APP_VERSION,
     demoCode: isDemo_() ? currentCode_() : '',
     demoGuestCode: isDemo_() ? guestCode_() : ''
   });
@@ -93,7 +141,11 @@ function api(name, code, arg) {
   if (!fn) return { error: 'Unknown screen.' };
   const guest = isGuest_(code);
   if (guest && GUEST_SCREENS.indexOf(name) < 0) return { error: 'This is for members.' };
-  const result = fn(arg);
+  let result = fn(arg);
+  // For the "Add our calendar" button. Sent only to members, after the code.
+  if (!guest && (name === 'getEvents' || name === 'getCalendar') && result && !result.error && SETTINGS.CALENDAR_ID) {
+    result = Object.assign({}, result, { calendarId: SETTINGS.CALENDAR_ID });
+  }
   return guest ? forGuest_(name, result) : result;
 }
 

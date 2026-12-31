@@ -2,7 +2,7 @@
 
 The version you have is at the bottom of the Resources screen. To update, see [Updating your app](README.md#updating-your-app).
 
-## 1.2.0 (not released yet)
+## 1.2.0 (December 30, 2026)
 
 **New**
 - A share button in the bottom right corner of the home screen: a QR code another person can scan and a button to send them the app's link. The group code is never included.

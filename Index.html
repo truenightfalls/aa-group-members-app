@@ -388,24 +388,13 @@
   .content.share1 a.opensite { margin: 0; }
   .content.share1 .bigshare, .content.share1 a.opensite { min-height: 48px; }
   .duo { display: grid; grid-template-columns: minmax(0,1fr) minmax(0,1fr); gap: 10px; flex-shrink: 0; }
-  /* Share: the little picture in Home's bottom right corner is the button, with one of two tricks. */
+  /* Share: the little picture in Home's bottom right corner is the button, with a little sign or card. */
   .pic { position: absolute; z-index: 3; min-width: 48px; min-height: 48px; border: 0; background: none; padding: 0; cursor: pointer; font: inherit; border-radius: 16px; }
   .pic.flow { position: relative; align-self: flex-end; flex-shrink: 0; margin-top: auto; }
   .pic.solo .sgn { left: -7px; }
   .pic.solo .qrc { left: 3px; bottom: 0; }
   .pic .sgn { position: absolute; left: -44px; bottom: 0; transform-origin: 50% 100%; }
   .pic .qrc { position: absolute; left: -46px; bottom: 6px; transform-origin: 100% 100%; transform: rotate(-8deg); }
-  .pic .spark { position: absolute; left: 0; top: 40%; width: 7px; height: 7px; border-radius: 2px; opacity: 0; }
-  .pic.go .sgn { animation: signpop .6s cubic-bezier(.3,1.8,.5,1) both, signwag 1.4s ease-in-out .7s 3; }   /* under 5 seconds in all */
-  .pic.go .qrc { animation: cardout .8s cubic-bezier(.3,1.7,.5,1) .35s both; }
-  .pic.go .spark { animation: spark 1s ease-out .4s both; }
-  .hop { animation: hop .7s ease-in-out; }
-  @keyframes signpop { from { transform: scale(0); } }
-  @keyframes signwag { 25% { transform: rotate(-9deg); } 75% { transform: rotate(9deg); } }
-  @keyframes cardout { from { transform: translate(34px,8px) rotate(30deg) scale(0); } }
-  @keyframes spark { 20% { opacity: 1; } 100% { opacity: 0; transform: translate(var(--x), var(--y)) rotate(200deg); } }
-  @keyframes hop { 30% { translate: 0 -14px; } 55% { translate: 0 0; } 75% { translate: 0 -6px; } }
-  @media (prefers-reduced-motion: reduce) { .pic *, .hop { animation: none !important; } }
   .shareart svg { display: block; width: 100%; height: 56px; }
   @media (max-height: 639px) { .shareart { display: none; } }   /* short phones: the code needs the room */
   .duo.one { grid-template-columns: minmax(0,1fr); }
@@ -967,17 +956,13 @@ function renderAppShare() {
     '<button type="button" class="bigshare" data-share="' + esc(SHARE_TEXT) + '"><span>Share the link</span></button>' +
     '<div class="note" style="text-align:center">The app asks for a group code, so give them that too.</div>';
 }
-// The two tricks: A is a little wooden sign, C is a tiny QR card with confetti. One is picked at random.
+// A little wooden sign or a tiny QR card, picked at random. Both sit still.
 var shareTrick = Math.random() < 0.5 ? 'A' : 'C';
 function shareDeco_() {
   if (shareTrick === 'A') return '<svg class="sgn" width="62" height="64" viewBox="0 0 52 54" aria-hidden="true"><path d="M26 22V54" stroke="#8A5A33" stroke-width="5" stroke-linecap="round"/><rect x="2" y="4" width="48" height="23" rx="6" fill="#FFE3B0" stroke="#8A5A33" stroke-width="2.5"/><text x="26" y="20" text-anchor="middle" font-size="13" font-weight="800" fill="#5B3A1E">Share</text></svg>';
   var dots = '', on = '111011101101001011100110100111010';
   for (var i = 0; i < 25; i++) if (on.charAt(i) === '1') dots += '<rect x="' + (7 + i % 5 * 4) + '" y="' + (5 + Math.floor(i / 5) * 4) + '" width="4" height="4"/>';
-  var sparks = ['#FF3B3B', '#FF8C00', '#FFD600', '#2CB84B', '#1A8FE3', '#7747FF', '#C840EB', '#FFD600'].map(function (c, n) {
-    var a = n / 8 * 6.283;
-    return '<i class="spark" style="background:' + c + ';--x:' + Math.round(Math.cos(a) * 46 - 16) + 'px;--y:' + Math.round(Math.sin(a) * 34 - 12) + 'px"></i>';
-  }).join('');
-  return '<svg class="qrc" width="42" height="52" viewBox="0 0 34 42" aria-hidden="true"><rect x="1" y="1" width="32" height="40" rx="5" fill="#fff" stroke="#0E7490" stroke-width="1.6"/><g fill="#0B5566">' + dots + '</g><text x="17" y="36" text-anchor="middle" font-size="9" font-weight="800" fill="#0E7490">Share</text></svg>' + sparks;
+  return '<svg class="qrc" width="42" height="52" viewBox="0 0 34 42" aria-hidden="true"><rect x="1" y="1" width="32" height="40" rx="5" fill="#fff" stroke="#0E7490" stroke-width="1.6"/><g fill="#0B5566">' + dots + '</g><text x="17" y="36" text-anchor="middle" font-size="9" font-weight="800" fill="#0E7490">Share</text></svg>';
 }
 // Puts the Share button on the corner picture. With no picture (an ordinary day, or no room) the sign or card pops up by itself.
 function syncShare() {
@@ -993,13 +978,10 @@ function syncShare() {
     b.setAttribute('aria-label', 'Share this app');
     b.innerHTML = shareDeco_();
     content.appendChild(b);
-    if (keep && shareTrick === 'C') keep.classList.add('hop');
   }
   b.classList.remove('flow');
   b.classList.toggle('solo', !keep);
   b.style.cssText = '';
-  var busy = false;   // an animation is still playing: hold the space, and pop up when it ends
-  b.classList.toggle('go', !busy);
   var room = content.getBoundingClientRect(), k = keep && keep.getBoundingClientRect(), low = k && (k.height ? k : stay.getBoundingClientRect());
   if (keep) {
     var w = Math.max(48, Math.min(k.width || 48, 110)), tall = Math.max(48, k.height);
@@ -1010,7 +992,6 @@ function syncShare() {
   while (last && last.matches('.stay')) last = last.previousElementSibling;
   if (last && room.bottom - last.getBoundingClientRect().bottom >= 56) b.style.cssText = 'right:14px;bottom:4px';
   else b.classList.add('flow');
-  if (busy) b.style.visibility = 'hidden';
 }
 
 // ---------- WhatsApp chat ----------

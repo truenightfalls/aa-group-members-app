@@ -6,7 +6,7 @@
  */
 
 // Which version this is. CHANGELOG.md on GitHub says what each version changed.
-const APP_VERSION = '1.2.0';
+const APP_VERSION = '1.2.1';
 
 const IDS = PropertiesService.getScriptProperties().getProperties();
 

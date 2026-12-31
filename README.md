@@ -161,8 +161,6 @@ Give members the link and the code. The code screen shows how to save the app to
 
 Members may see a line from Google saying the app was made by a Google Apps Script user. That's normal.
 
-**Share this app.** The little **Share** sign or card in the bottom right corner of the home screen shows a QR code of your app's link and a **Share the link** button. It never includes the group code.
-
 **WhatsApp chat.** To share a group chat, paste its invite link into WHATSAPP_LINK in Settings.gs. It shows at the top of Phone List with a QR code and a Share button, only after the group code. Anyone who gets the link can ask to join, so turn on member approval in WhatsApp.
 
 **7th Tradition button.** Fill in CONTRIBUTION_LINK in Settings.gs. The 7th Tradition screen fits on one phone screen: a note that contributions come from A.A. members only, a button to pay from your own phone, a QR code another member can scan, and **Share the link**. A venmo.com link also shows the Venmo mark in the code.

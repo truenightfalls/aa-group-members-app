@@ -388,11 +388,12 @@
   .content.share1 a.opensite { margin: 0; }
   .content.share1 .bigshare, .content.share1 a.opensite { min-height: 48px; }
   .duo { display: grid; grid-template-columns: minmax(0,1fr) minmax(0,1fr); gap: 10px; flex-shrink: 0; }
-  /* Share this app: a rainbow with two sleepy clouds, at the bottom of Home. The whole picture is the button. */
-  .appshare { display: block; width: 100%; padding: 0; border: none; background: none; cursor: pointer; flex-shrink: 0; font-family: inherit; }
-  .appshare svg { display: block; width: 100%; height: 66px; }
-  .home.tight .appshare svg { height: 52px; }
-  .appshare:active svg { transform: scale(.97); }
+  /* Share this app: a little cloud and rainbow in Home's bottom right corner, where the season's tiny picture ends up. */
+  .appshare { position: relative; z-index: 1; align-self: flex-end; margin-top: auto; display: flex; align-items: center; gap: 6px; min-height: 48px; padding: 0 14px 0 8px; border: none; border-radius: 24px; background: var(--tint); color: var(--link); font: inherit; font-size: 16px; font-weight: 800; cursor: pointer; flex-shrink: 0; }
+  .appshare svg { width: 44px; height: 34px; }
+  .appshare.pulse { animation: sharepulse 1.2s ease-in-out 4; }   /* 4.8 seconds, then still */
+  @keyframes sharepulse { 50% { transform: scale(1.12); box-shadow: 0 0 0 5px rgba(14,116,144,.28); } }
+  @media (prefers-reduced-motion: reduce) { .appshare.pulse { animation: none; } }
   .shareart svg { display: block; width: 100%; height: 56px; }
   @media (max-height: 639px) { .shareart { display: none; } }   /* short phones: the code needs the room */
   .duo.one { grid-template-columns: minmax(0,1fr); }
@@ -928,8 +929,8 @@ function renderNewcomer() {
 }
 
 // ---------- Share this app ----------
-// The rainbow and clouds, drawn here. With a label it is the Home button; without, the picture over the QR code.
-function shareArt_(label) {
+// The rainbow and clouds over the QR code.
+function shareArt_() {
   var colors = ['#FF3B3B', '#FF8C00', '#FFD600', '#2CB84B', '#1A8FE3', '#7747FF'];
   var arcs = colors.map(function (c, n) {
     var rx = 120 - n * 4, ry = 52 - n * 4;
@@ -940,16 +941,28 @@ function shareArt_(label) {
       '<path d="M-10 0q3-4 6 0M5 0q3-4 6 0M-3 5q4 4 8 0" fill="none" stroke="#374151" stroke-width="1.6" stroke-linecap="round"/>' +
       '<circle cx="-12" cy="5" r="2.6" fill="#FF9DBB"/><circle cx="13" cy="5" r="2.6" fill="#FF9DBB"/></g>';
   };
-  var pill = !label ? '' : '<rect x="79" y="31" width="142" height="33" rx="16.5" fill="#0E7490"/>' +
-    '<text x="150" y="53" text-anchor="middle" font-size="16" font-weight="800" fill="#fff">' + label + '</text>';
-  return '<svg viewBox="0 0 300 66" aria-hidden="true">' + arcs + cloud(40) + cloud(260) + pill + '</svg>';
+  return '<svg viewBox="0 0 300 66" aria-hidden="true">' + arcs + cloud(40) + cloud(260) + '</svg>';
 }
 function appShareBar() {
-  return '<button type="button" class="appshare" data-go="appshare" aria-label="Share this app">' + shareArt_('Share this app') + '</button>';
+  var arcs = ['#FF3B3B', '#FF8C00', '#FFD600', '#2CB84B', '#1A8FE3', '#7747FF'].map(function (c, n) {
+    var r = 19 - n * 2;
+    return '<path d="M' + (22 - r) + ' 26A' + r + ' ' + r + ' 0 0 1 ' + (22 + r) + ' 26" fill="none" stroke="' + c + '" stroke-width="2.2"/>';
+  }).join('');
+  return '<button type="button" class="appshare" data-go="appshare" aria-label="Share this app"><svg viewBox="0 0 44 34" aria-hidden="true">' + arcs +
+    '<path d="M11 33a7 7 0 0 1 1-13.500a9 9 0 0 1 15-3a8 8 0 0 1 9 7a5 5 0 0 1-2 9.500z" fill="#fff" stroke="#8DBFD2" stroke-width="1.4" stroke-linejoin="round"/>' +
+    '<path d="M15 26q2-3 4 0M26 26q2-3 4 0M20 29q2.500 2.500 5 0" fill="none" stroke="#374151" stroke-width="1.4" stroke-linecap="round"/></svg><span>Share</span></button>';
+}
+// A gentle pulse to point it out, once each time the app is opened, after any season animation has finished.
+var sharePulsed = false;
+function pulseShare() {
+  var b = document.querySelector('.appshare');
+  if (!b || sharePulsed || current !== 'home') return;
+  sharePulsed = true;
+  b.classList.add('pulse');
 }
 function renderAppShare() {
   content.className = 'content share1';
-  content.innerHTML = '<div class="shareart">' + shareArt_('') + '</div>' +
+  content.innerHTML = '<div class="shareart">' + shareArt_() + '</div>' +
     '<div class="card pad qrbox">To share the app, ask the person to scan this QR code.' + qrSvg(APP_URL).replace('the newcomer page', 'this app') + '</div>' +
     '<button type="button" class="bigshare" data-share="' + esc('Our group\'s app:\n' + APP_URL) + '"><span>Share the link</span></button>' +
     '<div class="note" style="text-align:center">The app asks for a group code, so give them that too.</div>';
@@ -1136,6 +1149,7 @@ function homeTiles(keys) {
 }
 function renderHome() {
   setTop('home');   // the header depends on which code is in use
+  setTimeout(pulseShare, 1500);
   var html = '<div class="card upnext"><div id="meet" class="slot">' + (readCache('getMeeting') ? '' : HOME_SHAPE) + '</div><div id="banner" class="slot">' + (readCache('getHome') ? '' : HOME_SHAPE + HOME_SHAPE) + '</div></div>' +
     homeTiles(['celebrants', 'positions', 'news', OPT.contribute ? 'seventh' : 'guide', 'business', 'resources']) + '<div id="holi" class="slot"></div>' + newcomerBar() +
     (GUEST ? '<button type="button" class="btn2" data-member>Members: enter the member code</button>' : '') +

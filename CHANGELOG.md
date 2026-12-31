@@ -5,7 +5,7 @@ The version you have is at the bottom of the Resources screen. To update, see [U
 ## 1.2.0 (not released yet)
 
 **New**
-- "Share this app" at the bottom of the home screen: a QR code another person can scan and a button to send them the app's link. The group code is never included.
+- A **Share** button in the bottom right corner of the home screen: a QR code another person can scan and a button to send them the app's link. The group code is never included.
 
 **To update**
 - Replace Code.gs and Index.html. Keep your Settings.gs. No new settings and no new permissions.

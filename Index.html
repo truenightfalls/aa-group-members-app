@@ -388,12 +388,23 @@
   .content.share1 a.opensite { margin: 0; }
   .content.share1 .bigshare, .content.share1 a.opensite { min-height: 48px; }
   .duo { display: grid; grid-template-columns: minmax(0,1fr) minmax(0,1fr); gap: 10px; flex-shrink: 0; }
-  /* Share this app: a little cloud and rainbow in Home's bottom right corner, where the season's tiny picture ends up. */
-  .appshare { position: relative; z-index: 1; align-self: flex-end; margin-top: auto; display: flex; align-items: center; gap: 6px; min-height: 48px; padding: 0 14px 0 8px; border: none; border-radius: 24px; background: var(--tint); color: var(--link); font: inherit; font-size: 16px; font-weight: 800; cursor: pointer; flex-shrink: 0; }
-  .appshare svg { width: 44px; height: 34px; }
-  .appshare.pulse { animation: sharepulse 1.2s ease-in-out 4; }   /* 4.8 seconds, then still */
-  @keyframes sharepulse { 50% { transform: scale(1.12); box-shadow: 0 0 0 5px rgba(14,116,144,.28); } }
-  @media (prefers-reduced-motion: reduce) { .appshare.pulse { animation: none; } }
+  /* Share: the little picture in Home's bottom right corner is the button, with one of two tricks. */
+  .pic { position: absolute; z-index: 3; min-width: 48px; min-height: 48px; border: 0; background: none; padding: 0; cursor: pointer; font: inherit; border-radius: 16px; }
+  .pic.flow { position: relative; align-self: flex-end; flex-shrink: 0; margin-top: auto; }
+  .pic > img { display: block; width: 40px; height: 40px; margin: 4px; border-radius: 20px; }
+  .pic .sgn { position: absolute; left: -44px; bottom: 0; transform-origin: 50% 100%; }
+  .pic .qrc { position: absolute; left: -46px; bottom: 6px; transform-origin: 100% 100%; transform: rotate(-8deg); }
+  .pic .spark { position: absolute; left: 0; top: 40%; width: 7px; height: 7px; border-radius: 2px; opacity: 0; }
+  .pic.go .sgn { animation: signpop .6s cubic-bezier(.3,1.8,.5,1) both, signwag 1.4s ease-in-out .7s 3; }   /* under 5 seconds in all */
+  .pic.go .qrc { animation: cardout .8s cubic-bezier(.3,1.7,.5,1) .35s both; }
+  .pic.go .spark { animation: spark 1s ease-out .4s both; }
+  .hop { animation: hop .7s ease-in-out; }
+  @keyframes signpop { from { transform: scale(0); } }
+  @keyframes signwag { 25% { transform: rotate(-9deg); } 75% { transform: rotate(9deg); } }
+  @keyframes cardout { from { transform: translate(34px,8px) rotate(30deg) scale(0); } }
+  @keyframes spark { 20% { opacity: 1; } 100% { opacity: 0; transform: translate(var(--x), var(--y)) rotate(200deg); } }
+  @keyframes hop { 30% { translate: 0 -14px; } 55% { translate: 0 0; } 75% { translate: 0 -6px; } }
+  @media (prefers-reduced-motion: reduce) { .pic *, .hop { animation: none !important; } }
   .shareart svg { display: block; width: 100%; height: 56px; }
   @media (max-height: 639px) { .shareart { display: none; } }   /* short phones: the code needs the room */
   .duo.one { grid-template-columns: minmax(0,1fr); }
@@ -718,10 +729,15 @@ function show(screen, y) {
 // (a tiny window, or enlarged text), Home scrolls, so nothing is cut off or shrunk too small to read.
 function fitHome() {
   if (current !== 'home') return;
+  var pic = content.querySelector('.pic');
+  syncShare();
+  var pic = content.querySelector('.pic');
+  if (pic) { pic.classList.add('flow'); pic.style.cssText = ''; }
   ['', ' snug', ' snug tight'].some(function (size) {
     content.className = 'content home' + size;
     return mainEl.scrollHeight <= mainEl.clientHeight;
   });
+  syncShare();
 }
 window.addEventListener('resize', fitHome);
 if (document.fonts) document.fonts.ready.then(fitHome);
@@ -929,10 +945,10 @@ function renderNewcomer() {
 }
 
 // ---------- Share this app ----------
+var SHARE_TEXT = 'Our group\'s app:\n' + APP_URL;
 // The rainbow and clouds over the QR code.
 function shareArt_() {
-  var colors = ['#FF3B3B', '#FF8C00', '#FFD600', '#2CB84B', '#1A8FE3', '#7747FF'];
-  var arcs = colors.map(function (c, n) {
+  var arcs = ['#FF3B3B', '#FF8C00', '#FFD600', '#2CB84B', '#1A8FE3', '#7747FF'].map(function (c, n) {
     var rx = 120 - n * 4, ry = 52 - n * 4;
     return '<path d="M' + (150 - rx) + ' 56A' + rx + ' ' + ry + ' 0 0 1 ' + (150 + rx) + ' 56" fill="none" stroke="' + c + '" stroke-width="4.3"/>';
   }).join('');
@@ -943,29 +959,54 @@ function shareArt_() {
   };
   return '<svg viewBox="0 0 300 66" aria-hidden="true">' + arcs + cloud(40) + cloud(260) + '</svg>';
 }
-function appShareBar() {
-  var arcs = ['#FF3B3B', '#FF8C00', '#FFD600', '#2CB84B', '#1A8FE3', '#7747FF'].map(function (c, n) {
-    var r = 19 - n * 2;
-    return '<path d="M' + (22 - r) + ' 26A' + r + ' ' + r + ' 0 0 1 ' + (22 + r) + ' 26" fill="none" stroke="' + c + '" stroke-width="2.2"/>';
-  }).join('');
-  return '<button type="button" class="appshare" data-go="appshare" aria-label="Share this app"><svg viewBox="0 0 44 34" aria-hidden="true">' + arcs +
-    '<path d="M11 33a7 7 0 0 1 1-13.500a9 9 0 0 1 15-3a8 8 0 0 1 9 7a5 5 0 0 1-2 9.500z" fill="#fff" stroke="#8DBFD2" stroke-width="1.4" stroke-linejoin="round"/>' +
-    '<path d="M15 26q2-3 4 0M26 26q2-3 4 0M20 29q2.500 2.500 5 0" fill="none" stroke="#374151" stroke-width="1.4" stroke-linecap="round"/></svg><span>Share</span></button>';
-}
-// A gentle pulse to point it out, once each time the app is opened, after any season animation has finished.
-var sharePulsed = false;
-function pulseShare() {
-  var b = document.querySelector('.appshare');
-  if (!b || sharePulsed || current !== 'home') return;
-  sharePulsed = true;
-  b.classList.add('pulse');
-}
 function renderAppShare() {
   content.className = 'content share1';
   content.innerHTML = '<div class="shareart">' + shareArt_() + '</div>' +
     '<div class="card pad qrbox">To share the app, ask the person to scan this QR code.' + qrSvg(APP_URL).replace('the newcomer page', 'this app') + '</div>' +
-    '<button type="button" class="bigshare" data-share="' + esc('Our group\'s app:\n' + APP_URL) + '"><span>Share the link</span></button>' +
+    '<button type="button" class="bigshare" data-share="' + esc(SHARE_TEXT) + '"><span>Share the link</span></button>' +
     '<div class="note" style="text-align:center">The app asks for a group code, so give them that too.</div>';
+}
+// The two tricks: A is a little wooden sign, C is a tiny QR card with confetti. One is picked at random.
+var shareTrick = Math.random() < 0.5 ? 'A' : 'C';
+function shareDeco_() {
+  if (shareTrick === 'A') return '<svg class="sgn" width="62" height="64" viewBox="0 0 52 54" aria-hidden="true"><path d="M26 22V54" stroke="#8A5A33" stroke-width="5" stroke-linecap="round"/><rect x="2" y="4" width="48" height="23" rx="6" fill="#FFE3B0" stroke="#8A5A33" stroke-width="2.5"/><text x="26" y="20" text-anchor="middle" font-size="13" font-weight="800" fill="#5B3A1E">Share</text></svg>';
+  var dots = '', on = '111011101101001011100110100111010';
+  for (var i = 0; i < 25; i++) if (on.charAt(i) === '1') dots += '<rect x="' + (7 + i % 5 * 4) + '" y="' + (5 + Math.floor(i / 5) * 4) + '" width="4" height="4"/>';
+  var sparks = ['#FF3B3B', '#FF8C00', '#FFD600', '#2CB84B', '#1A8FE3', '#7747FF', '#C840EB', '#FFD600'].map(function (c, n) {
+    var a = n / 8 * 6.283;
+    return '<i class="spark" style="background:' + c + ';--x:' + Math.round(Math.cos(a) * 46 - 16) + 'px;--y:' + Math.round(Math.sin(a) * 34 - 12) + 'px"></i>';
+  }).join('');
+  return '<svg class="qrc" width="42" height="52" viewBox="0 0 34 42" aria-hidden="true"><rect x="1" y="1" width="32" height="40" rx="5" fill="#fff" stroke="#0E7490" stroke-width="1.6"/><g fill="#0B5566">' + dots + '</g><text x="17" y="36" text-anchor="middle" font-size="9" font-weight="800" fill="#0E7490">Share</text></svg>' + sparks;
+}
+// Puts the Share button on the corner picture. With no picture (no room, or no season) it is the logo, in the same corner.
+function syncShare() {
+  var b = content.querySelector('.pic');
+  if (current !== 'home') return;
+  var stay = content.querySelector('.stay'), keep = stay && stay.querySelector('.keep');
+  if (stay && stay.className !== 'stay') { if (b) b.remove(); return; }   // the animation is still on its way there
+  if (b && !b.querySelector(':scope > img') !== !!keep) { b.remove(); b = null; }   // the logo is only there when no picture is
+  if (!b) {
+    b = document.createElement('button');
+    b.type = 'button';
+    b.className = 'pic go';
+    b.setAttribute('data-go', 'appshare');
+    b.setAttribute('aria-label', 'Share this app');
+    b.innerHTML = (keep ? '' : '<img alt="" src="' + esc(LOGO) + '">') + shareDeco_();
+    content.appendChild(b);
+    if (keep && shareTrick === 'C') keep.classList.add('hop');
+  }
+  b.classList.remove('flow');
+  b.style.cssText = '';
+  var room = content.getBoundingClientRect(), k = keep && keep.getBoundingClientRect(), low = k && (k.height ? k : stay.getBoundingClientRect());
+  if (keep) {
+    var w = Math.max(48, Math.min(k.width || 48, 110)), tall = Math.max(48, k.height);
+    b.style.cssText = 'left:' + ((k.width > 160 ? room.right - 14 : k.right) - room.left - w) + 'px;top:' + (low.bottom - room.top - tall) + 'px;width:' + w + 'px;height:' + tall + 'px';
+    return;
+  }
+  var last = b.previousElementSibling;
+  while (last && last.matches('.stay')) last = last.previousElementSibling;
+  if (last && room.bottom - last.getBoundingClientRect().bottom >= 56) b.style.cssText = 'right:14px;bottom:4px';
+  else b.classList.add('flow');
 }
 
 // ---------- WhatsApp chat ----------
@@ -1149,11 +1190,9 @@ function homeTiles(keys) {
 }
 function renderHome() {
   setTop('home');   // the header depends on which code is in use
-  setTimeout(pulseShare, 1500);
   var html = '<div class="card upnext"><div id="meet" class="slot">' + (readCache('getMeeting') ? '' : HOME_SHAPE) + '</div><div id="banner" class="slot">' + (readCache('getHome') ? '' : HOME_SHAPE + HOME_SHAPE) + '</div></div>' +
     homeTiles(['celebrants', 'positions', 'news', OPT.contribute ? 'seventh' : 'guide', 'business', 'resources']) + '<div id="holi" class="slot"></div>' + newcomerBar() +
-    (GUEST ? '<button type="button" class="btn2" data-member>Members: enter the member code</button>' : '') +
-    appShareBar();
+    (GUEST ? '<button type="button" class="btn2" data-member>Members: enter the member code</button>' : '');
   content.innerHTML = html;
   var my = ++requestId;
   var oldMeet = readCache('getMeeting');

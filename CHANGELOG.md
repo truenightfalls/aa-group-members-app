@@ -2,7 +2,7 @@
 
 The version you have is at the bottom of the Resources screen. To update, see [Updating your app](README.md#updating-your-app).
 
-## 1.2.1 (not released yet)
+## 1.2.1 (December 30, 2026)
 
 **Fixed**
 - The Share sign or card on the home screen now sits still, with no animation.
